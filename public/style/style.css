@@ -9,6 +9,6 @@ p {
   font-family: 'Courier New', Courier, monospace;
 }
 
-body {
-  background-color: blue;
+html body {
+  background-color: wheat;
 }

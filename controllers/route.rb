@@ -27,6 +27,31 @@ get "/logout" do
   erb :logout
 end
 
-get "/singup" do
-  erb :singup
+get "/signup" do
+  erb :signup
+end
+
+post '/signup' do
+  @username = params.fetch('username', '')
+  @password = params.fetch('password', '')
+  @confirm_password = params.fetch('confirm_password', '')
+  @role = params.fetch('role', '')
+  @year_of_study = params.fetch('year_of_study', '')
+  @background = params.fetch('background', '')
+  @goals = params.fetch('goals', '')
+  @error = nil
+
+  # Check if passwords match
+  if @password != @confirm_password
+    @error = "Passwords do not match."
+    return erb :signup
+  end
+
+  # Validate that a role is selected
+  if @role.empty?
+    @error = "Please select a role."
+    return erb :signup
+  end
+
+  redirect '/login'
 end
