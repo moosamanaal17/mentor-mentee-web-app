@@ -55,3 +55,7 @@ post '/signup' do
 
   redirect '/login'
 end
+
+get "/profile" do
+  erb :profile
+end
