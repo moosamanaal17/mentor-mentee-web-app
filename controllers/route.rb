@@ -68,3 +68,7 @@ end
 get '/AdminSignup' do 
   erb :AdminSignup 
 end 
+
+get "/profile" do
+  erb :profile
+end
