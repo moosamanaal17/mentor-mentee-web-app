@@ -55,3 +55,16 @@ post '/signup' do
 
   redirect '/login'
 end
+
+
+get '/MentorSignup' do 
+  erb :MentorSignup 
+end 
+
+get '/MenteeSignup' do 
+  erb :MenteeSignup 
+end 
+
+get '/AdminSignup' do 
+  erb :AdminSignup 
+end 
