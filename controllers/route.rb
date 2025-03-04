@@ -32,6 +32,7 @@ get "/signup" do
 end
 
 post '/signup' do
+  @email = params.fetch ('email', '')
   @username = params.fetch('username', '')
   @password = params.fetch('password', '')
   @confirm_password = params.fetch('confirm_password', '')
