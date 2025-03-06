@@ -1,5 +1,8 @@
-CREATE TABLE user (
-  user TEXT PRIMARY KEY,
-  pass TEXT,
-  log_type TEXT,
+CREATE TABLE users (
+  username TEXT PRIMARY KEY,
+  email TEXT,
+  iv BLOB,
+  salt BLOB,
+  data_crypt BLOB,
+  job TEXT
 );

@@ -2,9 +2,50 @@
 
   <h1>Create your profile</h1>
   
-  <p><a href="/MentorSignup">Mentor Sign up</a></p>
-  <p><a href="/MenteeSignup">Mentee Sign up</a></p>
-  <p><a href="/AdminSignup">Admin Sign up</a></p>
+  <form method="post" action="/signup">
+  
+  <% unless @error.nil? %>
+  <p><strong class="error"><%= @error %></strong></p>
+  <% end %>
+  
+  <h1>MENTEE</h1>
+
+  <p>Username: <br /><input type="text" name="username" value="<%= h @user.username %>" required/></p>
+    <% if @user.errors.include?("username") %>
+      <% @user.errors["username"].each do |error| %>
+        <p style="color:red">Username <%= error %></p>
+      <% end %>
+    <% end %>
+
+  <p>Email: <br /><input type="text" name="email" value="<%= h @user.email %>" required/></p>
+    <% if @user.errors.include?("email") %>
+      <% @user.errors["email"].each do |error| %>
+        <p style="color:red">Email <%= error %></p>
+      <% end %>
+    <% end %>
+
+  <p>Password: <br /><input type="password" name="password" required/></p>
+    <% if @user.errors.include?("password") %>
+      <% @user.errors["password"].each do |error| %>
+        <p style="color:red">Password <%= error %></p>
+      <% end %>
+    <% end %>
+  
+  <p>Confirm Password: <br /><input type="password" name="confirm_password" required/></p>
+    <% if @user.errors.include?("confirm_password") %>
+      <% @user.errors["confirm_password"].each do |error| %>
+        <p style="color:red">Password <%= error %></p>
+      <% end %>
+    <% end %>
+
+    <p>Year of studies: </p>
+      <input type="checkbox" name="year_of_study" value="1st year">
+      <label for="year_of_study">1st year student</label>
+    </p>
+        
+  <p><input type="submit" value="Create Profile"></p>
+
+  </form>
 
   <p><a href="/login">Back to log in</a></p>
   

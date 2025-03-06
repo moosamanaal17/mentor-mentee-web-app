@@ -1,25 +1,33 @@
 get "/" do
-  redirect "/login" unless session["logged_in"]
+  redirect "/login" unless session[:logged_in] #redirect to login if not logged in
+  @logged_in = session[:logged_in]
+  @username = session[:username]
+  @email = session[:email]
   erb :index
 end
 
+
 get "/login" do
+  redirect "/" if session[:logged_in] #if already logged in redirect to index
   erb :login
 end
 
 post "/login" do
-  @username = params.fetch("username", "")
-  @password = params.fetch("password", "")
-  @error = nil
+  @error = "Username/Password combination incorrect"
+  username = params.fetch("username", "").strip
+  user = User.where(username: username).first
 
-  if @username == "user" && @password == "pass"
-    session["logged_in"] = true
-    redirect "/"
-  else
-    @error = "Username/Password combination incorrect"
+  unless user.nil?
+    if user.login(params)  
+      session[:logged_in] = true
+      session[:username] = username
+      session[:email] = user.email
+      redirect "/index" #successful login redirects to index page
+    end
   end
 
-  erb :login
+  erb :login #if login fails show the log in page
+
 end
 
 get "/logout" do
@@ -28,33 +36,38 @@ get "/logout" do
 end
 
 get "/signup" do
+  redirect "/" if session[:logged_in] #if already logged in redirect to index page
+  @user = User.new
   erb :signup
 end
 
-post '/signup' do
-  @email = params.fetch('email', '')
-  @username = params.fetch('username', '')
-  @password = params.fetch('password', '')
-  @confirm_password = params.fetch('confirm_password', '')
-  @role = params.fetch('role', '')
-  @year_of_study = params.fetch('year_of_study', '')
-  @background = params.fetch('background', '')
-  @goals = params.fetch('goals', '')
-  @error = nil
 
-  # Check if passwords match
-  if @password != @confirm_password
-    @error = "Passwords do not match."
-    return erb :signup
+post "/signup" do
+  @error = "Please correct the information below"
+  @user = User.new
+
+  if @user.signup(params)
+    @user.save
+    redirect "/login" #after successful singup redirect to login page so that user can login using the credentials
   end
 
-  # Validate that a role is selected
-  if @role.empty?
-    @error = "Please select a role."
-    return erb :signup
-  end
+  erb :signup #if signup fails show signup page again
+end
 
-  redirect '/login'
+
+get "/index" do
+  redirect "/login" unless session[:logged_in] #redirect to login if not logged in
+  erb :index
+end
+
+get "/profile" do
+  redirect "/login" unless session[:logged_in]
+  erb :profile
+end
+
+get "/logout" do
+  session.clear
+  erb :logout
 end
 
 
@@ -70,6 +83,3 @@ get '/AdminSignup' do
   erb :AdminSignup 
 end 
 
-get "/profile" do
-  erb :profile
-end

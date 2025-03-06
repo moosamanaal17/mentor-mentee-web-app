@@ -2,20 +2,21 @@
 
   <h1>Log in</h1>
   
-  <form method="post" action="/login">
-  
-  <% unless @error.nil? %>
-  <p><strong class="error"><%= @error %></strong></p>
-  <% end %>
-  
-  <p>Username: <br /><input type="text" name="username" value="<%= h @username %>"/></p>
+  <p>Please enter your username and password.</p>
 
-  <p>Password: <br /><input type="password" name="password" /></p>
+  <form action="/login" method="post">
 
-  <p><input type="submit" value="Submit"></p>
+    <% unless @error.nil? %>    
+      <p style="color:red"><%= @error %></p>
+    <% end %>
+
+    <p>Username: <br /><input type="text" name="username"/></p>
+
+    <p>Password: <br /><input type="password" name="password"/></p>
+    
+    <p><input type="submit" value="Submit"/></p>
 
   </form>
-
   <p><a href="/signup">Sign Up</a></p>
   
 <%= erb :"common/footer" %>
