@@ -1,6 +1,6 @@
 <%= erb :"common/header" %>
 
-  <h1>Create your profile</h1>
+  <h1>Admin Request</h1>
   
   <form method="post" action="/signup">
   
@@ -10,34 +10,9 @@
   
   <h1>ADMIN</h1>
 
-  <p>Username: <br /><input type="text" name="username" value="<%= h @username %>" required/></p>
-
-  <p>Password: <br /><input type="password" name="password" required/></p>
-  
-  <p>Confirm Password: <br /><input type="password" name="confirm_password" required/></p>
-
-  <p>Role: </br>
-    <input type="radio" id="mentor" name="role" value="Mentor" <%= 'checked' if @role == 'Mentor' %> />
-    <label for="mentor">Mentor</label><br>
-    <input type="radio" id="mentee" name="role" value="Mentee" <%= 'checked' if @role == 'Mentee' %> />
-    <label for="mentee">Mentee</label><br>
-    <input type="radio" id="admin" name="role" value="Admin" <%= 'checked' if @role == 'Admin' %> />
-    <label for="admin">Admin</label>
-  </p>
-
-    <p>Year of studies: </p>
-      <select name="year_of_study">
-        <option value="1st year">1st Year</option>
-        <option value="2nd year">2nd Year</option>
-        <option value="3rd year">3rd Year</option>
-        <option value="4th year">4th Year</option>
-      </select>
-    </p>
-
-  <p>Your Background: <br /><textarea name="background" rows="4" cols="50"><%= h @background %></textarea></p>
-  <p>What you hope to achieve from this: <br /><textarea name="goals" rows="4" cols="50"><%= h @goals %></textarea></p>
+  <p>email: <br /><input type="text" name="email" value="<%= h @email %>" required/></p>
         
-  <p><input type="submit" value="Create Profile"></p>
+  <p><input type="submit" value="submit"></p>
 
   </form>
 

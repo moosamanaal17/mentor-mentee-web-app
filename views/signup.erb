@@ -36,6 +36,14 @@
       <% end %>
     <% end %>
 
+<p>Role: </br>
+    <input type="radio" id="mentor" name="role" value="Mentor" <%= 'checked' if @role == 'Mentor' %> />
+    <label for="mentor">Mentor</label><br>
+    <input type="radio" id="mentee" name="role" value="Mentee" <%= 'checked' if @role == 'Mentee' %> />
+    <label for="mentee">Mentee</label><br>
+  </p>
+
+
     <p>Year of studies: </p>
       <input type="checkbox" name="year_of_study1" value="1st year">
       <label for="year_of_study1">Mentee (1st year)</label>
@@ -50,6 +58,6 @@
 
   <p><a href="/login">Back to log in</a></p>
 
-  <p><a href="/AdminSignup">Admin creation</a></p>
+  <p><a href="/AdminSignup">Admin Request</a></p>
   
 <%= erb :"common/footer" %>
