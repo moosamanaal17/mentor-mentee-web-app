@@ -7,8 +7,6 @@
   <% unless @error.nil? %>
   <p><strong class="error"><%= @error %></strong></p>
   <% end %>
-  
-  <h1>MENTEE</h1>
 
   <p>Username: <br /><input type="text" name="username" value="<%= h @user.username %>" required/></p>
     <% if @user.errors.include?("username") %>
@@ -39,8 +37,11 @@
     <% end %>
 
     <p>Year of studies: </p>
-      <input type="checkbox" name="year_of_study" value="1st year">
-      <label for="year_of_study">1st year student</label>
+      <input type="checkbox" name="year_of_study1" value="1st year">
+      <label for="year_of_study1">1st year student</label>
+
+      <input type="checkbox" name="year_of_study2" value="2nd - 4th year">
+      <label for="year_of_study2">2nd - 4th year student</label>
     </p>
         
   <p><input type="submit" value="Create Profile"></p>
