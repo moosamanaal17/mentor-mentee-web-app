@@ -36,22 +36,22 @@
       <% end %>
     <% end %>
 
+    <p>Year of studies: </p>
+      <select name="year_of_study>
+        <option value="1st year">1st year</option>
+        <option value="1st year">1st year</option>
+        <option value="2nd year">2nd year</option>
+        <option value="3rd year">3rd year</option>
+        <option value="4th year">4th year</option>
+      </select>
+
 <p>Role: </br>
     <input type="radio" id="mentor" name="role" value="Mentor" <%= 'checked' if @role == 'Mentor' %> />
-    <label for="mentor">Mentor</label><br>
+    <label for="mentor">Mentor</label>
     <input type="radio" id="mentee" name="role" value="Mentee" <%= 'checked' if @role == 'Mentee' %> />
     <label for="mentee">Mentee</label><br>
   </p>
 
-
-    <p>Year of studies: </p>
-      <input type="checkbox" name="year_of_study1" value="1st year">
-      <label for="year_of_study1">Mentee (1st year)</label>
-
-      <input type="checkbox" name="year_of_study2" value="2nd - 4th year">
-      <label for="year_of_study2">Mentor (2nd - 4th year)</label>
-    </p>
-        
   <p><input type="submit" value="Create Profile"></p>
 
   </form>
