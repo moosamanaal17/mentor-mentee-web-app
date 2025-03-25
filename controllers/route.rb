@@ -46,15 +46,16 @@ post "/signup" do
   @error = "Please correct the information below"
   @user = User.new
 
-  #year = params[:year_of_study].to_s
-  #role = params[:role].to_s
+  year_of_study = params[:year_of_study].to_s
+  role = params[:role].to_s
 
   # Validation logic
-  #if ((year_of_study == "1st_year" && role == "mentee") || ((year_of_study == "2nd_year" || year_of_study == "3rd_year" || year_of_study == "4th_year") && role == "mentor"))
-  #  redirect "/login"
-  #else
-  #  redirect "/signup"
-  #end
+  if ((year_of_study == "1st_year" && role == "mentee") || ((year_of_study == "2nd_year" || year_of_study == "3rd_year" || year_of_study == "4th_year") && role == "mentor"))
+    redirect "/login"
+  else
+    @error = "Invalid year and role combination."
+    return erb :signup
+  end
 
 
 
