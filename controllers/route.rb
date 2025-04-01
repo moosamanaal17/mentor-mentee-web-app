@@ -79,11 +79,15 @@ end
 get "/terms" do
   erb :terms
 end
-
 get "/admin_signup" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+  erb :admin_signup
+end
 
-  email = params["email"].strip
+post "/admin_signup" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+
+  email = params["email"].to_s.strip
   password = params["password"].strip
   confirm = params["confirm_password"].strip
 
