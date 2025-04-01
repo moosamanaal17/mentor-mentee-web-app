@@ -63,7 +63,6 @@ post "/signup" do
   @error = "Please correct the information below"
   @user = User.new
 
-<<<<<<< HEAD
   if params["terms"] != "on"
     @user.errors.add("terms", "must be accepted")
     return erb :signup
