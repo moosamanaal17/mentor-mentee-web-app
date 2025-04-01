@@ -33,7 +33,7 @@ post "/login" do
       case user.role
       when "Admin"
         redirect "/admin/dashboard"
-      when "Mentor, Mentee"
+      when "Mentor", "Mentee"
         redirect "/profile"
       else 
         redirect "/"
@@ -68,6 +68,7 @@ post "/signup" do
   end
 
   if @user.signup(params)
+    @user.role = params["role"]
     @user.verified = @user.role == "Admin"
     @user.save
     redirect "/login" #after successful singup redirect to login page so that user can login using the credentials
@@ -147,8 +148,8 @@ post "/profile/edit" do
   @user = User.where(username: session[:username]).first
 
   if params[:profile_pic]
-    tempfile = [:profile_pic][:tempfile]
-    filename = [:profile_pic][:filename]
+    tempfile = params[:profile_pic][:tempfile]
+    filename = params[:profile_pic][:filename]
 
     if filename && filename.match?(/\.(png|jpe?g)\z/i) && tempfile.size <= 5 * 1024 * 1024 
       path = "public/uploads/#{@user.username}_#{filename}"
@@ -173,12 +174,12 @@ get "/admin/dashboard" do
 end
 
 get "/mentor/dashboard" do
-  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
   erb :mentor_dashboard
 end
 
 get "/mentee/dashboard" do
-  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
   erb :mentee_dashboard
 end
 
@@ -190,9 +191,4 @@ post "/admin/verify/:username" do
     user.save
   end
   redirect "/admin/dashboard"
-end
-
-get "/logout" do
-  session.clear
-  erb :logout
 end

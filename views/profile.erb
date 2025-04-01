@@ -8,8 +8,6 @@
   <p style="color:red"><%= @error %></p>
 <% end %>
 
-<%%>
-
 <% if @user.profile_pic %>
   <p><strong>Profile Picture:</strong><br />
     <img src="<%= @user.profile_pic %>" alt="Profile Picture" style="max-width:200px;" />
@@ -31,8 +29,18 @@
 
 <hr />
 
-<p><a href="/profile/edit>Edit Profile</a></p>
-<p><a href="/>Back to Dashboard</a></p>
-<p><a href="/logout>Logout</a></p>
+<p><a href="/profile/edit">Edit Profile</a></p>
+
+<% if session[:role] == "Admin" %>
+  <p><a href="/admin/dashboard">Back to Dashboard</a></p>
+<% elsif session[:role] == "Mentor" %>
+  <p><a href="/mentor/dashboard">Back to Dashboard</a></p>
+<% elsif session[:role] == "Mentee" %>
+  <p><a href="/mentee/dashboard">Back to Dashboard</a></p>
+<% else %>
+  <p><a href="/">Back to Dashboard</a></p>
+<% end %>
+
+<p><a href="/logout">Logout</a></p>
 
 <%= erb :"common/footer" %>

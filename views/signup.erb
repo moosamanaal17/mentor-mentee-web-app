@@ -50,14 +50,13 @@
       <option value="3rd year">3rd year</option>
       <option value="4th year">4th year</option>
     </select>
+  </p>  
 
   <p>Role: <br />
-    <input type="radio" id="mentor" name="role" value="Mentor" <%= 'checked' if @user[:role] == 'Mentor' %> />
+    <input type="radio" id="mentor" name="role" value="Mentor" <%= 'checked' if @user.role == 'Mentor' %> />
     <label for="mentor">Mentor</label>
-    <input type="radio" id="mentee" name="role" value="Mentee" <%= 'checked' if @user[:role] == 'Mentee' %> />
+    <input type="radio" id="mentee" name="role" value="Mentee" <%= 'checked' if @user.role == 'Mentee' %> />
     <label for="mentee">Mentee</label><br>
-    <input type="radio" id="admin" name="role" value="Admin" />
-    <label for="admin">Admin</label>
   </p>
 
   <% if @user.errors.include?("role") %>
@@ -77,7 +76,7 @@
     <% end %>
   <% end %>
 
-  <p><input type="submit" value="Create Profile"></p>
+  <p><input type="submit" value="Create Profile" /></p>
 
 </form>
 
