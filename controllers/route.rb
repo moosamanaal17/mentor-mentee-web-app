@@ -53,7 +53,6 @@ get "/logout" do
 end
 
 get "/signup" do
-  redirect "/" if session[:logged_in] #if already logged in redirect to index page
   @user = User.new
   erb :signup
 end
