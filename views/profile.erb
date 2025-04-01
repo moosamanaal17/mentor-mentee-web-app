@@ -1,13 +1,38 @@
 <%= erb :"common/header" %>
 
-<h1>Your name:</h1>
+<h1>Your Profile</h1>
 
-<p>name</p>
+<% if @message %>
+  <p style="color:green"><%= @message %></p>
+<% elsif @error %>
+  <p style="color:red"><%= @error %></p>
+<% end %>
 
-<h1>Your password:</h1>
+<%%>
 
-<p>pass</p>
+<% if @user.profile_pic %>
+  <p><strong>Profile Picture:</strong><br />
+    <img src="<%= @user.profile_pic %>" alt="Profile Picture" style="max-width:200px;" />
+  </p>
+<% end %>
 
-<p><a href="/logout">Logout</a></p>
+<p><strong>Username:</strong> <%= @user.username %></p>
+<p><strong>Email:</strong> <%= @user.email %></p>
+<p><strong>Role:</strong> <%= @user.role %></p>
+<p><strong>Year of Study:</strong> <%= @user.year_of_study %></p>
+
+<% if @user.background %>
+  <p><strong>Background:</strong><br /><%= @user.background %></p>
+<% end %>
+
+<% if @user.goals %>
+  <p><strong>Goals:</strong><br /><%= @user.goals %></p>
+<% end %>
+
+<hr />
+
+<p><a href="/profile/edit>Edit Profile</a></p>
+<p><a href="/>Back to Dashboard</a></p>
+<p><a href="/logout>Logout</a></p>
 
 <%= erb :"common/footer" %>

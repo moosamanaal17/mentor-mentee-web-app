@@ -1,22 +1,30 @@
 <%= erb :"common/header" %>
 
-  <h1>Log in</h1>
+<h1>Log in</h1>
   
-  <p>Please enter your username and password.</p>
+<p>Please enter your username and password.</p>
 
-  <form action="/login" method="post">
+<% if @error %>
+  <p style="color:red"><%= @error %></p>
+<% end %>
 
-    <% unless @error.nil? %>    
-      <p style="color:red"><%= @error %></p>
-    <% end %>
+<form action="/login" method="post">
 
-    <p>Username: <br /><input type="text" name="username"/></p>
+  <p>
+    <label for="username">Username:</label><br />
+    <input type="text" id="username" name="username" required />
+  </p>
 
-    <p>Password: <br /><input type="password" name="password"/></p>
-    
-    <p><input type="submit" value="Submit"/></p>
+  <p>
+    <label for="password">Password:</label><br />
+    <input type="password" id="password" name="password" required />
+  </p>
 
-  </form>
-  <p><a href="/signup">Sign Up</a></p>
+
+  <p><input type="submit" value="Login"/></p>
+
+</form>
+
+<p><a href="/signup">Don't have an account? Sign Up</a></p>
   
 <%= erb :"common/footer" %>

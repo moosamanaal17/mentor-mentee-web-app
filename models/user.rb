@@ -1,15 +1,13 @@
-# Model class for customers
+# Model class for customers project
 class User < Sequel::Model
   include Validation
   def signup(params)
     username = params.fetch("username", "").strip
     errors.add("username", "cannot be empty") if username.empty?
-
     errors.add("username", "already taken") unless User.first(username: username).nil?
 
     email = params.fetch("email", "").strip
     errors.add("email", "cannot be empty") if email.empty?
-
     errors.add("email", "not valid") unless str_email_address?(email)
 
     password = params.fetch("password", "").strip
@@ -18,9 +16,27 @@ class User < Sequel::Model
     confirm_password = params.fetch("confirm_password", "").strip
     errors.add("password", "doesn't match") if confirm_password != password
 
+    year_of_study = params.fetch("year_of_study", "")
+
+    role = params.fetch("role", "")
+
+    if role == "Mentor" || role == "Mentee"
+      errors.add("year_of_study", "must be selected")if year_of_study.empty?
+
+      if role == "Mentor" && year_of_study == "1st year"
+        errors.add("role", "can't be a mentor in 1st year")
+      elsif role == "Mentee" && year_of_study != "1st year"
+        errors.add("role", "can only be a mentee in 1st year") 
+      end
+    end
+
+    
     return false unless errors.empty?
 
     self.username = username
+    self.email = email
+    self.role = role
+    self.year_of_study = year_of_study
 
     # Set up AES for encryption.
     aes = OpenSSL::Cipher.new('AES-128-CBC').encrypt

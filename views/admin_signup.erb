@@ -1,0 +1,31 @@
+<%= erb :"common/header" %>
+
+<h1>Create new Admin</h1>
+
+<%%>
+
+<% if @error %>
+  <p style="color:red"><%= @error %>
+<% elsif @message %>
+  <p style="color:green"><%= @message %>
+<% end %>
+
+<form action="/AdminSignup" method="post">
+  <p>Email: <br />
+    <input type="email" name="email" required />
+  </p>
+
+  <p>Password:<br />
+    <input type="password" name="password" required />
+  </p>
+
+  <p>Confirm Password:<br />
+    <input type="password" name="confirm_password" required />
+  </p>
+
+  <p><input type="submit" value="Create Admin Account /></p>
+</form>  
+
+<p><a href="/admin/dashboard">Back to dashboard</a></p>
+  
+<%= erb :"common/footer" %>

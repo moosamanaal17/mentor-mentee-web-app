@@ -1,0 +1,74 @@
+
+<%= erb :"common/header" %>
+
+<h1> Admin Dashboard: Account Management </h1>
+
+
+<% if @message %>
+  <p style="color:green"><%= @message %></p>
+<%elsif @error %>
+  <p style="color:red"><%= @error %></p>
+<% end %>
+
+<h2> Pending Users </h2>
+<% if @pending_users.empty? %>
+  <p>No pending mentor/mentee accounts to verify. </p>
+<% else %>
+  <table border="1" cellpadding="6">
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Year</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @pending_users.each do |user| %>
+        <tr>
+          <td><%= user.username %></td>
+          <td><%= user.email %></td>
+          <td><%= user.role %></td>
+          <td><%= user.year_of_study %></td>
+          <td>
+            <form action="/admin/verify/<%= user.username %>" method="post">
+              <input type="submit" value="Verify" />
+            </form>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+<%%>
+<hr />
+
+<h2> Create a New Admin </h2>
+<p><a href="/admin_signup"> Go to Admin Signup Form</a></p>
+
+<h2>All Current Admins</h2>
+<% if @admins.empty? %>
+  <p>No admin accounts found.</p>
+<% else %>
+  <table border="1" cellpadding="6">
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Email</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @admins.each do |admin| %>  
+        <tr>
+          <td><%= admin.username %></td>
+          <td><%= admin.email %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<p><a href="/logout">Logout</a></p>
+
+<%= erb :"common/footer" %>
