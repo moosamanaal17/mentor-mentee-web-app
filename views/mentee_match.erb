@@ -1,0 +1,13 @@
+<%= erb :"common/header" %>
+<h1>Your assigned mentors</h1>
+<% if @mentor%>
+  <p><strong>Name:</strong> <%= @mentor.username%></p>
+  <p><strong>Email:</strong> <%= @mentor.email%></p>
+  <% if @mentor.profile_pic %>
+    <p><img src="<%= @mentor.profile_pic %>" alt="Mentor Picture" style="max-width:200px"/></p>
+  <% end %>
+<% else %>
+  <p>You have not been matched with a mentor yet.</p>
+<% end %>
+<p><a href="/mentee/dashboard">Back</a></p>
+<%= erb :"common/footer" %>

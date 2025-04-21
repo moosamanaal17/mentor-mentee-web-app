@@ -47,3 +47,10 @@ module Validation
     false
   end
 end
+
+module ValidationHelpers
+
+  def self.mentor_available?(mentor, max_mentees = 3)
+    mentor.mentee_count.nil? || mentor.mentee_count < max_mentees
+  end
+end

@@ -53,6 +53,7 @@ get "/logout" do
 end
 
 get "/signup" do
+  redirect "/" if session[:logged_in]
   @user = User.new
   erb :signup
 end
@@ -80,6 +81,7 @@ end
 get "/terms" do
   erb :terms
 end
+
 get "/admin_signup" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
   erb :admin_signup
@@ -153,6 +155,7 @@ post "/profile/edit" do
 
     if filename && filename.match?(/\.(png|jpe?g)\z/i) && tempfile.size <= 5 * 1024 * 1024 
       path = "public/uploads/#{@user.username}_#{filename}"
+
       @user.profile_pic = "/uploads/#{@user.username}_#{filename}"
     else
       @error = "Invalid file type or file size too large (max 5MB)"
@@ -180,6 +183,8 @@ end
 
 get "/mentee/dashboard" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
+  @notifications = Application.unavailable_notifications(session[:username])
+  @applications = Application.where(mentee_username: session[:username])
   erb :mentee_dashboard
 end
 
@@ -191,4 +196,98 @@ post "/admin/verify/:username" do
     user.save
   end
   redirect "/admin/dashboard"
+end
+
+#View available mentors (for mentees)
+get "/mentors" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
+  @mentors = User.where(role: "Mentor", verified: true).exclude(username: session[:username])
+  @applied = Application.where(mentee_username: session[:username]).map(:mentor_username)
+  erb :mentors
+end
+
+#Submit mentor preferences with justification
+post "/mentors/apply/:mentor_username" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
+  result = Application.submit(
+    mentee_username: session[:username],
+    mentor_username: params[:mentor_username],
+    justification: params[:justification]
+  )
+
+  if result[:success]
+    redirect "/mentee/dashboard"
+  else
+    @error = result[:error]
+    @mentors = User.where(role: "Mentor", verified: true)
+    erb :mentors
+  end
+end
+
+#application viewing for mentors
+get "/mentor/applications" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
+  @applications = Application.where(mentor_username: session[:username], status: "pending")
+  @capacity_reached = (User.where(username: session[:username]).first.mentee_count || 0) >= 3
+  erb :mentor_applications
+end
+
+#reporting a mentor
+post "/mentors/report/:mentor_username" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
+  Report.create(
+    reporter: session[:username],
+    reported_user: params[:mentor_username],
+    role: "Mentor",
+    reason: "Reported by mentee"
+  )
+  @message = "Mentor has been reported"
+  redirect "/mentors"
+end
+
+#mentors accepting/declining an Application
+post "/mentor/accept/:mentee_username" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
+  Application.update_status(params[:mentee_username], session[:username], "accepted")
+  User.increment_mentee_count(session[:username])
+  redirect "/mentor/applications"
+end
+
+post "/mentor/decline/:mentee_username" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
+  Application.update_status(params[:mentee_username], session[:username], "declined")
+  redirect "/mentor/applications"
+end
+
+post "/mentor/report/:mentee_username" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
+  Report.create(
+    reporter: session[:username],
+    reported_user: params[:mentee_username],
+    role: "Mentee",
+    reason: "Reported by mentor"
+  )
+  redirect "/mentor/applications"
+end
+
+get "/mentee/waiting_list" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
+  @waiting_list = Application.waiting_list
+  erb :waiting_list
+end
+
+#view assigned mentor (for mentee)
+get "/mentee/match" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
+  @match = Match.active_only.where(mentee_username: session[:username]).first
+  @mentor = User.where(username: @match.mentor_username).first if @match
+  erb :mentee_match
+end
+
+#view assigned mentor (for mentee)
+get "/mentor/match" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
+  @matches = Match.active_only.where(mentor_username: session[:username]).all
+  @mentees = User.where(username: @matches.map(&:mentee_username)).all
+  erb :mentor_matches
 end

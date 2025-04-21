@@ -48,7 +48,8 @@
 <p><a href="/admin_signup"> Go to Admin Signup Form</a></p>
 
 <h2>All Current Admins</h2>
-<% if @admins.empty? %>
+<% admins = User.where(role: 'Admin') %>
+<% if admins.empty? %>
   <p>No admin accounts found.</p>
 <% else %>
   <table border="1" cellpadding="6">

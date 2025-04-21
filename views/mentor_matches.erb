@@ -1,0 +1,20 @@
+<%= erb :"common/header" %>
+<h1>Your Assigned Mentees</h1>
+<% if @mentees.empty? %>
+  <p>No mentees assigned yet.</p>
+<% else %>
+  <ul>
+    <% @mentees.each do |mentee| %>
+      <li>
+        <strong>Name:</strong> <%= mentee.username %><br>
+        <strong>Email:</strong> <%= mentee.email %><br>
+        <% if mentee.profile_pic %>
+          <img src="<%= mentee.profile_pic %>" alt="Mentee Picture" style="max-width:150px"/><br>
+        <% end %>
+      </li>
+      <hr>
+    <% end %>
+  </ul>
+<% end %>
+<p><a href="/mentor/dashboard">Back</a></p>        
+<%= erb :"common/footer" %>

@@ -1,6 +1,6 @@
-# Model class for customers project
 class User < Sequel::Model
   include Validation
+
   def signup(params)
     username = params.fetch("username", "").strip
     errors.add("username", "cannot be empty") if username.empty?
@@ -30,7 +30,6 @@ class User < Sequel::Model
       end
     end
 
-    
     return false unless errors.empty?
 
     self.username = username
@@ -55,6 +54,27 @@ class User < Sequel::Model
     true
   end
 
+  def self.increment_mentee_count(username)
+    mentor = User.where(username: username).first
+    return unless mentor
+
+    mentor[:mentee_count] ||= 0
+    mentor[:mentee_count] += 1
+    mentor.save
+  end
+
+  def self.available_mentors(max_mentees = 3)
+    mentors = User.where(role: "Mentor", verified: true).all
+    mentor.select { |m| ValidationHelpers.mentor_available?(m, max_mentees) }
+  end
+
+  def self.available_mentors_excluding_applied(mentee_username)
+    applied_usernames = Application.where(mentee_username: mentee_username).map(:mentor_username)
+    User.where(role: "Mentor", verified: true)
+          .exclude(username: mentee_username)
+          .exclude(username: applied_usernames)
+  end
+  
   def login(params)
     password = params.fetch("password", "").strip
 

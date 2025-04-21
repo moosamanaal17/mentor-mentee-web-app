@@ -1,0 +1,14 @@
+<%= erb :"common/header" %>
+
+<h1>Mentees Waiting More than One Week</h1>
+<% if @waiting_list.empty? %>
+  <p>No unmatched mentees waiting more than a weel.</p>
+<% else %>
+  <ul>
+    <% @waiting_list.each do |app| %>
+      <li><strong>Mentee:</strong> <%= app.mentee_username %> (applied <%= app.created_at.strftime("%d %b %Y") %>)</li>
+    <% end %>
+  </ul>
+<% end %>
+<p><a href="/mentor/dashboard">Back to Dashboard</a></p>
+<%= erb :"common/footer" %>

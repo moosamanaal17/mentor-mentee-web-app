@@ -1,0 +1,40 @@
+<%= erb :"common/header" %>
+
+<h1>Available Mentors</h1>
+<% if @error %>
+  <p style="color:red"><%= @error %></p>
+<% elsif @message %>
+  <p style="color:green"><%= @message %></p>
+<% end %>
+
+<% if @mentors.empty? %>
+  <p>No mentors currently availabele.</p>
+<% else %>
+  <ul>
+    <% @mentors.each_with_index do |mentor, index| %>
+      <li>
+        <strong>ID:</strong> M<%= index + 1 %><br />
+        <strong>Year:</strong> <%= mentor.year_of_study %><br />
+        <strong>Expertise:</strong> <%= mentor.background || 'N/A/ %><br />
+
+        <% if @applied.include?(mentor.username) %>
+          <p> style="color:blue"><strong>You have already applied to this mentor.</strong></p>
+        <% else %>
+          <form method="post" action="/mentors/apply/<%= mentor.username %>">
+            <label>Justification (max 100 words):</label><br />
+            <textarea name="justification" required maxlength="600"></textarea><br />
+            <input type="submit" value="Submit Preferences" />
+          </form>
+        <form method="post" action="/mentors/report/<%= mentor.username %>">
+          <input type="submit" value="Report this mentor" />
+        </form>
+        <% end %>
+      </li>
+      <hr />
+    <% end %>
+  </ul>
+<% end %>      
+
+<p><a href="/mentee/dashboard">Back to Dashboard</a></p>
+
+<%= erb :"common/footer" %>

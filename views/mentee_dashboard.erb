@@ -5,10 +5,49 @@
 <p>This is your mentee dashboard. Here you can:</p>
 <ul>
   <li>Match with a Mentor of your preference</li>
-  <li>Update your profile</li>
-  <li>Send feedback</li>
+  <li>Update your profile and goals</li>
+  <li>Send feedback about mentorship</li>
 </ul>
 
+<p>
+  <a href="/mentors"><strong>Browse Available Mentors</strong></a>
+</p>
+
+<h2>Your Mentor Applications</h2>
+
+<% if @applications.empty? %>
+  <p>You haven't applied to any mentors yet.</p>
+<% else %>
+  <ul>
+    <% @applications.each do |app| %>
+      <li>
+        <strong>Mentor:</strong>
+        <% if app.mentor_username == "none" %>
+          (Waiting list)
+        <% else %>
+          <%= app.mentor_username %>
+        <% end %><br />
+        <strong>Status:</strong> <%= app.status.capitalize %><br />
+        <strong>Justification:</strong> <%= app.justification %><br />
+        <strong>Submitted:</strong> <%= app.created_at.strftime("%d %b %Y") if app.created_at %>
+      </li>
+      <hr />
+    <% end %>
+  </ul>
+<% end %>
+
+<% unless @notifications.empty? %>
+  <div style="color: red;">
+    <p><storng>Notification:</strong></p>
+    <ul>
+      <% @notifications.each do |mentor_username| %>
+        <li>Your selected mentor <%= mentor_username %> is no longer available.</li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<p><a href="/mentee/match">View Your Mentor</a></p>
 <p><a href="/profile">View Profile</a></p>
 <p><a href="/logout">Logout</a></p>
 
