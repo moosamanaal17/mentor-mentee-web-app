@@ -51,7 +51,7 @@ class Application < Sequel::Model(:applications)
   
   def self.available_notifications(mentee_username)
     applications = where(mentee_username: mentee_username, status: "pending").all
-    full_mentor_usernames = application.map(&:mentor_username).select do |mentor|
+    full_mentor_usernames = applications.map(&:mentor_username).select do |mentor|
       m = User.where(username: mentor).first
       m && m.mentee_count && m.mentee_count >= 3
     end

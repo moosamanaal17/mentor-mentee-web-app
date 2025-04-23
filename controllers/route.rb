@@ -183,7 +183,7 @@ end
 
 get "/mentee/dashboard" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
-  @notifications = Application.unavailable_notifications(session[:username])
+  @notifications = Application.available_notifications(session[:username])
   @applications = Application.where(mentee_username: session[:username])
   erb :mentee_dashboard
 end
