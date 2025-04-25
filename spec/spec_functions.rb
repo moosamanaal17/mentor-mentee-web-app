@@ -44,6 +44,7 @@ def spec_new_default_user
     "username" => "user", "email" => "a@gmail.com", "password" => "pass",
     "confirm_password" => "pass", "year_of_study" => "2nd year", "role" => "Mentor"
   )
+  user.save_changes
   user
 end
 
