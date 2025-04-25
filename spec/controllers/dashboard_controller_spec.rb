@@ -17,8 +17,8 @@ RSpec.describe "dashboard controllers" do
     end
 
     context "when logged in as Admin" do
-      it "shows the Admin dashboard" do
-        spec_dashboard_access("/admin/dashboard", { "rack.session" => { logged_in: true, role: "Admin" } })
+      it "shows admin dashboard" do
+        spec_get_path_with_sessions_successful("/admin/dashboard", { "rack.session" => { logged_in: true, role: "Admin" } })
         expect(last_response.body).to include("Admin Dashboard: Account Management")
       end
     end
@@ -43,7 +43,7 @@ RSpec.describe "dashboard controllers" do
   
     context "when logged in as Mentor" do
       it "shows the Mentor dashboard" do
-        spec_dashboard_access("/mentor/dashboard", { "rack.session" => { logged_in: true, role: "Mentor" } })
+        spec_get_path_with_sessions_successful("/mentor/dashboard", { "rack.session" => { logged_in: true, role: "Mentor" } })
         expect(last_response.body).to include("Welcome, Mentor!")
       end
     end
@@ -68,7 +68,7 @@ RSpec.describe "dashboard controllers" do
   
     context "when logged in as Mentee" do
       it "shows the Mentee dashboard" do
-        spec_dashboard_access("/mentee/dashboard", { "rack.session" => { logged_in: true, role: "Mentee" } })
+        spec_get_path_with_sessions_successful("/mentee/dashboard", { "rack.session" => { logged_in: true, role: "Mentee" } })
         expect(last_response.body).to include("Welcome, Mentee!")
       end
     end
