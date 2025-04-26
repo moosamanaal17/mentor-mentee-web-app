@@ -7,24 +7,24 @@
 <% else %>
   <% @applications.each do |app| %>
     <% matched = Match.where(mentee_username: app.mentee_username, mentor_username: session[:username]).first %>
-    <div style="<%= 'background-color:#e0ffeo;padding:10px;border:2px solid green;' if matched %>">
+    <div style="<%= 'background-color:#e0ffe0;padding:10px;border:2px solid green;' if matched %>">
     <div>
-      <p><strong>Justification:</strong> <%= app.justification%></p>
+      <p><strong>Justification:</strong> <%= app.justification %></p>
       <% unless @capacity_reached %>
-        <form method="post" action"/mentor/accept/<%= app.mentee_username %>">
+        <form method="post" action="/mentor/accept/<%= app.mentee_username %>">
          <input type="submit" value="Accept" />
         </form>
       <% else %>
-        <p> style="color:red">Mentor capacity reached. Cannot accept more mentees.</p>
+        <p style="color:red">Mentor capacity reached. Cannot accept more mentees.</p>
       <% end %>
-      <form method="post" action"/mentor/decline/<%= app.mentee_username %>">
+      <form method="post" action="/mentor/decline/<%= app.mentee_username %>">
         <input type="submit" value="Decline" />
       </form>
-      <form method="post" action"/mentor/report/<%= app.mentee_username %>">
+      <form method="post" action="/mentor/report/<%= app.mentee_username %>">
         <input type="submit" value="Report this Mentee" />
       </form> 
     <% if matched %>
-      <p> style="color:green"><strong>This mentee has already been accepted.</strong></p>
+      <p style="color:green"><strong>This mentee has already been accepted.</strong></p>
     <% end %>
     </div>
     <hr />

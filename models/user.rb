@@ -21,7 +21,7 @@ class User < Sequel::Model
     role = params.fetch("role", "")
 
     if role == "Mentor" || role == "Mentee"
-      errors.add("year_of_study", "must be selected")if year_of_study.empty?
+      errors.add("year_of_study", "must be selected") if year_of_study.empty?
 
       if role == "Mentor" && year_of_study == "1st year"
         errors.add("role", "can't be a mentor in 1st year")
@@ -61,18 +61,18 @@ class User < Sequel::Model
     mentor[:mentee_count] ||= 0
     mentor[:mentee_count] += 1
     mentor.save
-  end
+  end 
 
   def self.available_mentors(max_mentees = 3)
     mentors = User.where(role: "Mentor", verified: true).all
-    mentor.select { |m| ValidationHelpers.mentor_available?(m, max_mentees) }
+    mentors.select { |m| ValidationHelpers.mentor_available?(m, max_mentees) }
   end
 
   def self.available_mentors_excluding_applied(mentee_username)
     applied_usernames = Application.where(mentee_username: mentee_username).map(:mentor_username)
     User.where(role: "Mentor", verified: true)
-          .exclude(username: mentee_username)
-          .exclude(username: applied_usernames)
+        .exclude(username: mentee_username)
+        .exclude(username: applied_usernames)
   end
   
   def login(params)

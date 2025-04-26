@@ -155,7 +155,7 @@ post "/profile/edit" do
 
     if filename && filename.match?(/\.(png|jpe?g)\z/i) && tempfile.size <= 5 * 1024 * 1024 
       path = "public/uploads/#{@user.username}_#{filename}"
-
+      FileUtils.copy(tempfile.path, path)
       @user.profile_pic = "/uploads/#{@user.username}_#{filename}"
     else
       @error = "Invalid file type or file size too large (max 5MB)"
@@ -183,7 +183,7 @@ end
 
 get "/mentee/dashboard" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
-  @notifications = Application.available_notifications(session[:username])
+  @notifications = Application.unavailable_notifications(session[:username])
   @applications = Application.where(mentee_username: session[:username])
   erb :mentee_dashboard
 end
@@ -285,7 +285,7 @@ get "/mentee/match" do
 end
 
 #view assigned mentor (for mentee)
-get "/mentor/match" do
+get "/mentor/matches" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
   @matches = Match.active_only.where(mentor_username: session[:username]).all
   @mentees = User.where(username: @matches.map(&:mentee_username)).all
