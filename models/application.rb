@@ -41,7 +41,7 @@ class Application < Sequel::Model(:applications)
     )
     { success: true }
   end
-  
+
   def self.waiting_list 
     one_week_ago = Time.now - 7 * 24 * 60 * 60
     Application.where(status: "waiting").or(
@@ -49,7 +49,7 @@ class Application < Sequel::Model(:applications)
     )
   end
   
-  def self.available_notifications(mentee_username)
+  def self.unavailable_notifications(mentee_username)
     applications = where(mentee_username: mentee_username, status: "pending").all
     full_mentor_usernames = applications.map(&:mentor_username).select do |mentor|
       m = User.where(username: mentor).first
@@ -68,7 +68,7 @@ class Application < Sequel::Model(:applications)
       app.update(status: new_status)
       Match.create(mentor_username: mentor, mentee_username: mentee)
       User.increment_mentee_count(mentor)
-
+      
       #remove other applications for the same mentee
       Application.where(mentee_username: mentee).exclude(mentor_username: mentor).delete
     elsif new_status == "declined"

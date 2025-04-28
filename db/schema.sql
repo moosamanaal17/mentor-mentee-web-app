@@ -11,7 +11,8 @@ CREATE TABLE users (
 
   iv BLOB NOT NULL,
   salt BLOB NOT NULL,
-  data_crypt BLOB NOT NULL
+  data_crypt BLOB NOT NULL,
+  mentee_count INTEGER DEFAULT 0
 );
 
 CREATE TABLE applications (
@@ -19,9 +20,9 @@ CREATE TABLE applications (
   mentee_username TEXT,
   mentor_username TEXT,
   justification TEXT,
-  status TEXT DEFAULT 'pending'
+  status TEXT DEFAULT 'pending', 
+  created_at DATETIME
 );
-
 
 CREATE TABLE reports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
