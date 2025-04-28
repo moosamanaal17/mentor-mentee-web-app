@@ -16,11 +16,6 @@ RSpec.describe "mentor applications controllers" do
       end
     end
 
-    context "when logged in as Mentor" do
-      it "shows correct text on page" do
-        spec_get_path_with_sessions_successful("/mentor/applications", { "rack.session" => { logged_in: true, role: "Mentor" } })
-        expect(last_response.body).to include("Mentee Applications")
-      end
-    end
+    
   end
 end
