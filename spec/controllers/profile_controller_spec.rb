@@ -1,4 +1,4 @@
-RSpec.describe "dashboard controllers" do
+RSpec.describe "profile controller" do
   describe "GET /profile" do
     context "when not logged in" do
       it "redirects to login page" do

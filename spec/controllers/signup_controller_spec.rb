@@ -106,23 +106,23 @@ RSpec.describe "signup controllers" do
   describe "POST /admin_signup" do
     context "when not logged in" do
       it "redirects to login page" do
-        spec_get_and_redirect_to_login("/admin_signup", { "rack.session" => { logged_in: false } })
+        spec_post_and_redirect_to_login("/admin_signup", { "rack.session" => { logged_in: false } })
       end
     end
 
     context "when session role is different" do
       it "redirects to login page" do
-        spec_get_and_redirect_to_login("/admin_signup", { "rack.session" => { role: "Mentor" } })
+        spec_post_and_redirect_to_login("/admin_signup", { "rack.session" => { role: "Mentor" } })
       end
 
       it "redirects to login page" do
-        spec_get_and_redirect_to_login("/admin_signup", { "rack.session" => { role: "Mentee" } })
+        spec_post_and_redirect_to_login("/admin_signup", { "rack.session" => { role: "Mentee" } })
       end
     end
 
     context "when logged in as Admin" do
       it "shows admin singup" do
-        spec_get_path_with_sessions_successful("/admin_signup", { "rack.session" => { logged_in: true, role: "Admin" } })
+        spec_post_path_with_sessions_successful("/admin_signup", { "rack.session" => { logged_in: true, role: "Admin" } })
         expect(last_response.body).to include("Create new Admin")
       end
     end

@@ -13,12 +13,22 @@ def spec_get_and_redirect_to_login(path, session)
   spec_redirect_to_login
 end
 
+def spec_post_and_redirect_to_login(path, session)
+  post path, {}, session
+  spec_redirect_to_login
+end
+
 def spec_get_and_redirect_to_dashboard(path, session)
   get path, {}, session
   spec_redirect_to_dashboard
 end
 
 def spec_get_path_with_sessions_successful(path, session)
+  get path, {}, session
+  expect(last_response.status).to eq(200)
+end
+
+def spec_post_path_with_sessions_successful(path, session)
   get path, {}, session
   expect(last_response.status).to eq(200)
 end
