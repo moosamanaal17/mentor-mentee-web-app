@@ -75,5 +75,13 @@ class Application < Sequel::Model(:applications)
       app.update(status: new_status)
     end
   end
+
+  def self.accept(mentor_username, mentee_username)
+    update_status(mentee_username, mentor_username, "accepted")
+  end
+  
+  def self.decline(mentor_username, mentee_username)
+    update_status(mentee_username, mentor_username, "declined")
+  end
 end
 
