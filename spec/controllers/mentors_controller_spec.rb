@@ -23,8 +23,8 @@ RSpec.describe "mentors controllers" do
       end
     end
 
-    context "when logged in as Mentee with available mentors" do
-      it "shows available mentors" do
+    context "when logged in as Mentee with no available mentors" do
+      it "shows available no mentors available message" do
         spec_get_path_with_sessions_successful("/mentors", { "rack.session" => { logged_in: true, role: "Mentee" } })
         expect(last_response.body).to include("Available Mentors")
         expect(last_response.body).to include("No mentors currently available.")
@@ -40,10 +40,8 @@ RSpec.describe "mentors controllers" do
         expect(last_response.body).to include("Available Mentors")
         expect(last_response.body).to include("2nd year")
       end
-    end
 
-    context "when logged in as Mentee with available mentors" do
-      it "shows correct number of mentors" do
+      it "shows correct number of mentors with respective data" do
         user1 = add_user_to_db("user1", "a@gmail.com", "pass", "pass", "2nd year", "Mentor")
         user1.verified = true
         user1.save_changes
@@ -58,6 +56,7 @@ RSpec.describe "mentors controllers" do
         expect(last_response.body).to include("M3")
       end
     end
+
 
     # more tests for mentee applications
     #

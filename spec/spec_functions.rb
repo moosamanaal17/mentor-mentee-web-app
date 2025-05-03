@@ -58,6 +58,26 @@ def spec_new_default_user
   user
 end
 
+def spec_new_default_mentee
+  user = User.new
+  user.signup(
+    "username" => "mentee", "email" => "a@gmail.com", "password" => "pass",
+    "confirm_password" => "pass", "year_of_study" => "1st year", "role" => "Mentee"
+  )
+  user.save_changes
+  user
+end
+
+def spec_new_default_mentor
+  user = User.new
+  user.signup(
+    "username" => "mentor", "email" => "a@gmail.com", "password" => "pass",
+    "confirm_password" => "pass", "year_of_study" => "2nd year", "role" => "Mentor"
+  )
+  user.save_changes
+  user
+end
+
 def spec_new_deafult_user_with_year_and_role(year, role)
   user = User.new
   user.signup(
@@ -69,6 +89,7 @@ end
 
 def spec_before
   User.dataset.delete
+  Application.dataset.delete
 end
 
 def add_user_to_db(username, email, password, confirm_password, year_of_study, role)

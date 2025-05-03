@@ -1,8 +1,14 @@
 <%= erb :"common/header" %>
 
 <h1>Available Mentors</h1>
-<% if @error %>
-  <p style="color:red"><%= @error %></p>
+
+<% if @application && @application.errors.any? %>
+  <p>There was a problem with your application:</p>
+  <ul>
+    <% @application.errors.full_messages.each do |error| %>
+      <li><%= error %></li>
+    <% end %>
+  </ul>
 <% elsif @message %>
   <p style="color:green"><%= @message %></p>
 <% end %>
@@ -20,11 +26,13 @@
         <% if @applied.include?(mentor.username) %>
           <p style="color:blue"><strong>You have already applied to this mentor.</strong></p>
         <% else %>
+        
           <form method="post" action="/mentors/apply/<%= mentor.username %>">
             <label>Justification (max 100 words):</label><br />
             <textarea name="justification" required maxlength="600"></textarea><br />
             <input type="submit" value="Submit Preference" />
           </form>
+          
         <form method="post" action="/mentors/report/<%= mentor.username %>">
           <input type="submit" value="Report this mentor" />
         </form>

@@ -1,45 +1,42 @@
-class Application < Sequel::Model(:applications)
-  def self.submit(params)
-    justification = params[:justification].to_s.strip
+class Application < Sequel::Model
+  include Validation
 
-    if justification.empty? || justification.split.size > 100
-      return { success: false, error: "justification is required and must be 100 words or fewer." }
-    end 
+  def submit(params)  
+    justification = params.fetch("justification", "").strip
+    errors.add("justification", "is required") if justification.empty?
+    errors.add("justification", "must be 100 words or fewer") if justification.split.size > 100
 
-    existing = Application.where(
-      mentee_username: params[:mentee_username],
-      mentor_username: params[:mentor_username]
-    ).first
-
-    if existing
-      return { success: false, error: "You have already applied to this mentor." }
+    mentor_username = params.fetch("mentor_username", "").strip
+    mentee_username = params.fetch("mentee_username", "").strip
+  
+    if Application.where(mentee_username: mentee_username, mentor_username: mentor_username).first
+      errors.add("existing", "You have already applied to this mentor.")
     end
-
-    mentor = User.where(username: params[:mentor_username], role: "Mentor", verified: true).first
+  
+    mentor = User.where(username: mentor_username, role: "Mentor", verified: true).first
     if mentor && (mentor.mentee_count || 0) >= 3
-      return { success: false, error: "This mentor is no longer available." }
+      errors.add("mentor", "This mentor is no longer available.")
     end
-
+  
+    return false unless errors.empty?
+  
+    self.mentee_username = mentee_username
+    self.justification = justification
+    self.created_at = Time.now
+  
     if User.available_mentors.empty?
-      #special waiting application created when no mentors available
-      Application.create(
-        mentee_username: params[:mentee_username],
-        mentor_username: "none",
-        justification: justification,
-        status: "waiting",
-        created_at: Time.now
-      )
-      return { success: false, error: "No mentors currently available. You have been added to the waiting list." }
+      self.mentor_username = "none"
+      self.status = "waiting"
+      save
+      errors.add("mentor", "No mentors currently available. You have been added to the waiting list.")
+      return false
     end 
-
-    Application.create(
-      mentee_username: params[:mentee_username],
-      mentor_username: params[:mentor_username],
-      justification: justification,
-      status: "pending",
-      created_at: Time.now
-    )
-    { success: true }
+  
+    self.mentor_username = mentor_username
+    self.status = "pending"
+    save
+  
+    true
   end
 
   def self.waiting_list 
@@ -50,11 +47,16 @@ class Application < Sequel::Model(:applications)
   end
   
   def self.unavailable_notifications(mentee_username)
+    full_mentor_usernames = []
     applications = where(mentee_username: mentee_username, status: "pending").all
-    full_mentor_usernames = applications.map(&:mentor_username).select do |mentor|
-      m = User.where(username: mentor).first
-      m && m.mentee_count && m.mentee_count >= 3
+  
+    applications.each do |application|
+      mentor = User.where(username: application.mentor_username).first
+      if mentor && mentor.mentee_count.to_i >= 3
+        full_mentor_usernames << mentor.username
+      end
     end
+  
     full_mentor_usernames
   end
 
