@@ -16,17 +16,14 @@ end
 #Submit mentor preferences with justification
 post "/mentors/apply/:mentor_username" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
-  result = Application.submit(
-    mentee_username: session[:username],
-    mentor_username: params[:mentor_username],
-    justification: params[:justification]
-  )
+  params["mentee_username"] = session[:username]
+  @application = Application.new 
 
-  if result[:success]
+  if @application.submit(params)
     redirect "/mentee/dashboard"
   else
-    @error = result[:error]
-    @mentors = User.where(role: "Mentor", verified: true)
+    @mentors = User.where(role: "Mentor", verified: true).exclude(username: session[:username])
+    @applied = Application.where(mentee_username: session[:username]).map(:mentor_username)
     erb :mentors
   end
 end
