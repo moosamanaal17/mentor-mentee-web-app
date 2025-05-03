@@ -57,6 +57,9 @@
     <label for="mentor">Mentor</label>
     <input type="radio" id="mentee" name="role" value="Mentee" <%= 'checked' if @user.role == 'Mentee' %> />
     <label for="mentee">Mentee</label><br>
+    <input type="radio" id="mentee" name="role" value="Admin" <%= 'checked' if @user.role == 'Admin' %> />
+    <label for="mentee">Admin</label><br>
+
   </p>
 
   <% if @user.errors.include?("role") %>

@@ -21,7 +21,7 @@ end
 
 post "/mentor/decline/:mentee_username" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
-  Application.declin(session[:username], params[:mentee_username])
+  Application.decline(session[:username], params[:mentee_username])
   redirect "/mentor/applications"
 end
 
@@ -40,8 +40,19 @@ end
 #view assigned mentor (for mentor)
 get "/mentor/matches" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
-  @matches = Match.active_only.where(mentor_username: session[:username]).all
-  @mentees = User.where(username: @matches.map(&:mentee_username)).all
+
+  withdrawn = Application.where(
+    mentor_username: session[:username],
+    status: "withdrawn"
+  ).map(:mentee_username)
+
+  @matches = Match.active_only
+    .where(mentor_username: session[:username])
+    .exclude(mentee_username: withdrawn)
+    .all
+    
+  @mentees = User.where(username: @matches.map(:mentee_username)).all
+
   erb :mentor_matches
 end
 

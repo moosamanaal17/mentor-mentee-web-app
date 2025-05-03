@@ -27,7 +27,12 @@
         <% else %>
           <%= app.mentor_username %>
         <% end %><br />
-        <strong>Status:</strong> <%= app.status.capitalize %><br />
+        <strong>Status:</strong>
+        <% if app.status == "withdrawn" %>
+          <span style="color:gray;"><strong>Withdrawn</strong></span>
+        <% else %>
+          <%= app.status.capitalize %>
+        <% end %><br />
         <strong>Justification:</strong> <%= app.justification %><br />
         <strong>Submitted:</strong> <%= app.created_at.strftime("%d %b %Y") if app.created_at %>
       </li>
