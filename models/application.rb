@@ -60,30 +60,28 @@ class Application < Sequel::Model
     full_mentor_usernames
   end
 
-  def self.update_status(mentee, mentor, new_status)
-    app = Application.where(mentee_username: mentee, mentor_username: mentor).first
-    return unless app
-    
-    return if Match.where(mentee_username: mentee).first
+  def update_status(new_status)
+    return if Match.where(mentee_username: self.mentee_username).first
 
     if new_status == "accepted"
-      app.update(status: new_status)
-      Match.create(mentor_username: mentor, mentee_username: mentee)
-      User.increment_mentee_count(mentor)
-      
-      #remove other applications for the same mentee
-      Application.where(mentee_username: mentee).exclude(mentor_username: mentor).delete
+      self.update(status: new_status)
+      Match.create(mentor_username: self.mentor_username, mentee_username: self.mentee_username)
+      User.increment_mentee_count(self.mentor_username)
+
+      # Remove all other applications from the same mentee
+      Application.where(mentee_username: self.mentee_username)
+                 .exclude(mentor_username: self.mentor_username).delete
     elsif new_status == "declined"
-      app.update(status: new_status)
+      self.update(status: new_status)
     end
   end
 
-  def self.accept(mentor_username, mentee_username)
-    update_status(mentee_username, mentor_username, "accepted")
+  def accept
+    update_status("accepted")
   end
-  
-  def self.decline(mentor_username, mentee_username)
-    update_status(mentee_username, mentor_username, "declined")
+
+  def decline
+    update_status("declined")
   end
 end
 

@@ -60,7 +60,7 @@ class User < Sequel::Model
 
     mentor[:mentee_count] ||= 0
     mentor[:mentee_count] += 1
-    mentor.save
+    mentor.save_changes
   end 
 
   def self.available_mentors(max_mentees = 3)
