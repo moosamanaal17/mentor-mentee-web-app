@@ -1,0 +1,17 @@
+<%= erb :"common/header" %>
+
+<h2>Request Withdrawal</h2>
+
+<% if @error %>
+  <p style="color:red;"><%= @error %></p>
+<% end %>
+
+<form method="post" action="<%= request.path%>">
+  <label>Justification (required):</label><br>
+  <textarea name="justification" rows="4" cols="50"></textarea><br><br>
+  <input type="hidden" name="mentor_username" value="<%= @match&.mentor_username || @mentee_username %>" />
+  <input type="submit" value="Submit Withdrawal Request" />
+</form>
+
+<p><a href="/">Back</a></p>
+<%= erb :"common/footer" %>

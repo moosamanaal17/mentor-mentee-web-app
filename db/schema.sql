@@ -39,3 +39,13 @@ CREATE TABLE matches (
   mentee_username TEXT NOT NULL,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE withdrawals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  requester TEXT NOT NULL,
+  target TEXT NOT NULL,
+  role TEXT CHECK(role IN ('Mentor', 'Mentee')) NOT NULL,
+  justification TEXT NOT NULL,
+  status TEXT CHECK(status IN('pending', 'approved', 'denied')) DEFAULT 'pending',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);

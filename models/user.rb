@@ -94,4 +94,61 @@ class User < Sequel::Model
       nil
     end
   end
+
+  def self.find_by_username(username)
+    where(username: username).first
+  end
+
+  def self.verify(username)
+    user = find_by_username(username)
+    user.update(verified: true) if user
+  end
+
+  def self.create_admin(email, password)
+    base_username = email.split("@").first.gsub(/[^a-zA-Z0-9]/, "_")
+    username = base_username
+    counter = 1
+    while User.first(username: username)
+      username = "#{base_username}#{counter}"
+      counter += 1
+    end
+
+    new_admin = User.new
+    new_admin_params = {
+      "username" => username,
+      "email" => email,
+      "password" => password,
+      "confirm_password" => password,
+      "role" => "Admin",
+      "year_of_study" => ""
+    }
+
+    if new_admin.signup(new_admin_params)
+      new_admin.verified = true
+      new_admin.save
+      return { success: true, username: username }
+    else
+      return { success: false }
+    end
+  end
+
+  def update_profile(params)
+    if params[:profile_pic]
+      tempfile = params[:profile_pic][:tempfile]
+      filename = params[:profile_pic][:filename]
+  
+      if filename.match?(/\.(png|jpe?g)\z/i) && tempfile.size <= 5 * 1024 * 1024 
+        path = "public/uploads/#{@user.username}_#{filename}"
+        FileUtils.copy(tempfile.path, path)
+        self.profile_pic = "/uploads/#{self.username}_#{filename}"
+      else
+        return { success: false, error: "Invalid file type or file size too large (max 5MB)" }
+      end
+    end
+
+    self.background = params[:background]
+    self.goals = params[:goals]
+    self.save
+    { success: true}
+  end
 end

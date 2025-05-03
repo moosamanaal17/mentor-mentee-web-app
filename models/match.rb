@@ -1,6 +1,6 @@
 class Match < Sequel::Model(:matches)
   def self.active_only
-    semester_end = Time.new(2025, 6, 30)
-    where { created_at >= semester_end - (180 * 24 * 60 * 60) }
+    semester_start = Time.new(2025, 1, 20)
+    where { created_at >= semester_start }
   end
 end

@@ -1,0 +1,65 @@
+get "/mentee/dashboard" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
+  @notifications = Application.unavailable_notifications(session[:username])
+  @applications = Application.where(mentee_username: session[:username])
+  erb :mentee_dashboard
+end
+
+#View available mentors (for mentees)
+get "/mentors" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
+  @mentors = User.where(role: "Mentor", verified: true).exclude(username: session[:username])
+  @applied = Application.where(mentee_username: session[:username]).map(:mentor_username)
+  erb :mentors
+end
+
+#Submit mentor preferences with justification
+post "/mentors/apply/:mentor_username" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
+  result = Application.submit(
+    mentee_username: session[:username],
+    mentor_username: params[:mentor_username],
+    justification: params[:justification]
+  )
+
+  if result[:success]
+    redirect "/mentee/dashboard"
+  else
+    @error = result[:error]
+    @mentors = User.where(role: "Mentor", verified: true)
+    erb :mentors
+  end
+end
+
+#reporting a mentor
+post "/mentors/report/:mentor_username" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
+  Report.create_report(session[:username], params[:mentor_username], "Mentor", "Reported by Mentee")
+  redirect "/mentors"
+end
+
+#view assigned mentor (for mentee)
+get "/mentee/match" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
+  @match = Match.active_only.where(mentee_username: session[:username]).first
+  @mentor = User.where(username: @match.mentor_username).first if @match
+  erb :mentee_match
+end
+
+get "/mentee/withdraw" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
+  @match = Match.active_only.where(mentee_username: session[:username]).first
+  redirect "/mentee/dashboard" unless @match
+  erb :withdraw_request
+end
+
+post "/mentee/withdraw" do
+  result = Withdrawal.submit(session[:username], params[:mentor_username], "Mentee", params[:justification])
+  if result[:success]
+    redirect "/mentee/dashboard"
+  else
+    @error = result[:error]
+    erb :withdraw_request
+  end
+end
+

@@ -6,6 +6,9 @@
   <% if @mentor.profile_pic %>
     <p><img src="<%= @mentor.profile_pic %>" alt="Mentor Picture" style="max-width:200px"/></p>
   <% end %>
+  <form method="get" action="/mentee/withdraw">
+    <input type="submit" value="Request Withdrawal from Mentor" />
+  </form>
 <% else %>
   <p>You have not been matched with a mentor yet.</p>
 <% end %>

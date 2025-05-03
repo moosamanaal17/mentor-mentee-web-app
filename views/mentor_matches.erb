@@ -11,6 +11,9 @@
         <% if mentee.profile_pic %>
           <img src="<%= mentee.profile_pic %>" alt="Mentee Picture" style="max-width:150px"/><br>
         <% end %>
+        <form method="get" action="/mentor/withdraw/<%= mentee.username %>">
+          <input type="submit" value="Request Withdrawal from This Mentee" />
+        </form>
       </li>
       <hr>
     <% end %>
