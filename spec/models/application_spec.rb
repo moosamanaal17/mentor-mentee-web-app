@@ -185,4 +185,125 @@ RSpec.describe Application do
       end
     end
   end
+
+  describe "#update_status" do
+    context "when a match for the mentee already exists" do
+      it "does not update the application and does not create a new match" do
+        mentee = spec_new_default_mentee
+        mentor = spec_new_default_user
+  
+        application = Application.new
+        application.mentee_username = mentee.username
+        application.mentor_username = mentor.username
+        application.save_changes
+
+        match = Match.new
+        match.mentee_username = mentee.username
+        # mentor_username cant be empty on match
+        match.mentor_username = "any_mentor"
+        match.save_changes
+  
+        application.update_status("accepted")
+  
+        expect(application.status).to eq("pending")
+        expect(Match.where(mentor_username: mentor.username, mentee_username: mentee.username)).to be_empty
+      end
+    end 
+
+    context "when the application is accepted" do
+      it "updates the application status, creates a match and incrementes mentors mentee count" do
+        mentee = spec_new_default_mentee
+        mentor = spec_new_default_user
+    
+        application = Application.new
+        application.mentee_username = mentee.username
+        application.mentor_username = mentor.username
+        application.save_changes
+    
+        application.update_status("accepted")
+    
+        expect(application.status).to eq("accepted")
+        expect(Match.where(mentee_username: mentee.username, mentor_username: mentor.username)).not_to be_empty
+        expect(User.where(username: mentor.username).first.mentee_count).to eq(1)
+      end
+
+      it "deletes all other mentee applications except for the accepted mentor" do
+        mentee = spec_new_default_mentee
+        mentor1 = spec_new_default_mentor
+        mentor2 = spec_new_default_user
+    
+        application1 = Application.new
+        application1.mentee_username = mentee.username
+        application1.mentor_username = mentor1.username
+        application1.save_changes
+
+        application2 = Application.new
+        application2.mentee_username = mentee.username
+        application2.mentor_username = mentor2.username
+        application2.save_changes
+    
+        application1.update_status("accepted")
+    
+        expect(application1.status).to eq("accepted")
+        expect(Application.where(id: application1.id)).not_to be_empty
+        expect(Application.where(mentee_username: mentee.username, mentor_username: mentor2.username)).to be_empty 
+      end
+    end
+
+    context "when the application is declined" do
+      it "updates the application status to decline" do
+        mentee = spec_new_default_mentee
+        mentor = spec_new_default_user
+    
+        application = Application.new
+        application.mentee_username = mentee.username
+        application.mentor_username = mentor.username
+        application.save_changes
+    
+        application.update_status("declined")
+    
+        expect(application.status).to eq("declined")
+        expect(Application.where(id: application.id)).not_to be_empty
+      end
+    end
+  end
+
+  describe "#accept" do
+    context "when there is no match for the same mentee in the application" do
+      it "updates the status to accepted and creates a match" do
+        mentee = spec_new_default_mentee
+        mentor = spec_new_default_user
+
+        application = Application.new
+        application.mentee_username = mentee.username
+        application.mentor_username = mentor.username
+        application.save_changes
+
+        application.accept
+
+        expect(application.status).to eq("accepted")
+        expect(Match.where(mentee_username: mentee.username, mentor_username: mentor.username)).not_to be_empty
+        expect(User.where(username: mentor.username).first.mentee_count).to eq(1)
+      end
+    end
+  end
+
+  describe "#decline" do
+    context "when there is no match for the same mentee in the application" do
+      it "updates the status to declined" do
+        mentee = spec_new_default_mentee
+        mentor = spec_new_default_user
+
+        application = Application.new
+        application.mentee_username = mentee.username
+        application.mentor_username = mentor.username
+        application.save_changes
+
+        application.decline
+
+        expect(application.status).to eq("declined")
+        expect(Match.where(mentee_username: mentee.username, mentor_username: mentor.username)).to be_empty
+      end
+    end
+  end
 end
