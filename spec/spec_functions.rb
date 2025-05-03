@@ -90,6 +90,7 @@ end
 def spec_before
   User.dataset.delete
   Application.dataset.delete
+  Match.dataset.delete
 end
 
 def add_user_to_db(username, email, password, confirm_password, year_of_study, role)

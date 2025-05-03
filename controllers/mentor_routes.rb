@@ -15,13 +15,19 @@ end
 #mentors accepting/declining an Application
 post "/mentor/accept/:mentee_username" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
-  Application.accept(session[:username], params[:mentee_username])
+  application = Application.where(mentor_username: session[:username],
+                                  mentee_username: params[:mentee_username]).first
+  application.accept if application
   redirect "/mentor/applications"
 end
 
 post "/mentor/decline/:mentee_username" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
-  Application.decline(session[:username], params[:mentee_username])
+
+  application = Application.where(mentor_username: session[:username],
+                                  mentee_username: params[:mentee_username]).first
+
+  application.decline if application
   redirect "/mentor/applications"
 end
 
