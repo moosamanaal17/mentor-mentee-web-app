@@ -2,6 +2,11 @@
 
 <h1>Welcome, Mentee!</h1>
 
+<% if session[:block_browsing] %>
+  <p><strong><%= session[:block_browsing] %></strong></p>
+  <% session[:block_browsing] = nil %>
+<% end %>
+
 <p>This is your mentee dashboard. Here you can:</p>
 <ul>
   <li>Match with a Mentor of your preference</li>

@@ -8,8 +8,21 @@ end
 #View available mentors (for mentees)
 get "/mentors" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
-  @mentors = User.where(role: "Mentor", verified: true).exclude(username: session[:username])
+  
+  match = Match.active_only.where(mentee_username: session[:username]).first
+  if match
+    session[:block_browsing] = "You are already matched with a mentor. You cannot apply to more mentors."
+    redirect "/mentee/dashboard"
+  end
+  
+  all_verified_mentors = User.where(role: "Mentor", verified: true).exclude(username: session[:username])
+  
+  @mentors = all_verified_mentors.reject do |mentor|
+    mentor.mentee_count && mentor.mentee_count >= 3
+  end
+
   @applied = Application.where(mentee_username: session[:username]).map(:mentor_username)
+  
   erb :mentors
 end
 

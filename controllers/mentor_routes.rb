@@ -57,7 +57,7 @@ get "/mentor/matches" do
     .exclude(mentee_username: withdrawn)
     .all
     
-  @mentees = User.where(username: @matches.map(:mentee_username)).all
+  @mentees = User.where(username: @matches.map { |m| m.mentee_username }).all
 
   erb :mentor_matches
 end
