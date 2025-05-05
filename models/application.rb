@@ -41,9 +41,14 @@ class Application < Sequel::Model
 
   def self.waiting_list 
     one_week_ago = Time.now - 7 * 24 * 60 * 60
-    Application.where(status: "waiting").or(
-      status: "pending", created_at: ..one_week_ago
-    )
+    
+    stale_applications = where(status: "pending")
+            .where { created_at < one_week_ago }
+            .exclude(mentor_username: "none")
+    
+    direct_waitlist = where(status: "waiting")
+
+    stale_applications.union(direct_waitlist)
   end
   
   def self.unavailable_notifications(mentee_username)
@@ -82,6 +87,37 @@ class Application < Sequel::Model
 
   def decline
     update_status("declined")
+  end
+
+  def self.accept_from_waiting_list(mentor_username, mentee_username)
+    return { success: false, error: "Mentor username missing" } if mentor_username.nil?
+    return { success: false, error: "Mentee username missing" } if mentee_username.nil?
+
+    mentor = User.where(username: mentor_username).first
+    return { success: false, error: "Mentor not found" } unless mentor
+
+    if mentor.mentee_count && mentor.mentee_count >= 3
+      return { success: false, error: "Mentor has reached full capacity" }
+    end
+
+    existing_match = Match.where(mentee_username: mentee_username).first
+    return { success: false, error: "Mnetee is already matched" } if existing_match
+
+    application = where(mentee_username: mentee_username).where { (status =~ "pending") | (status=~ "waiting") }.first
+
+    return {success: false, error:"No valid applications found" } unless application
+
+    application.update(status: "accepted", mentor_username: mentor_username)
+
+    Match.create(
+      mentor_username: mentor_username,
+      mentee_username: mentee_username,
+      created_at: Time.now
+    )
+
+    User.increment_mentee_count(mentor_username)
+
+    { success: true }
   end
 end
 

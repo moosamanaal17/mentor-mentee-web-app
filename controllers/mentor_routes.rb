@@ -43,6 +43,20 @@ get "/mentee/waiting_list" do
   erb :waiting_list
 end
 
+post "/mentor/waiting_list/accept/:mentee_username" do 
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
+
+  result = Application.accept_from_waiting_list(session[:username], params[:mentee_username])
+
+  if result[:success]
+    redirect "/mentee/waiting_list"
+  else
+    @error = result[:error]
+    @waiting_list = Application.waiting_list
+    erb :waiting_list
+  end
+end
+
 #view assigned mentor (for mentor)
 get "/mentor/matches" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
