@@ -30,6 +30,10 @@ class User < Sequel::Model
       end
     end
 
+    if role == "Mentor"
+      self.mentee_capacity = Setting.get("default_mentee_capacity")
+    end
+
     return false unless errors.empty?
 
     self.username = username
@@ -65,7 +69,7 @@ class User < Sequel::Model
 
   def self.available_mentors(max_mentees = 3)
     mentors = User.where(role: "Mentor", verified: true).all
-    mentors.select { |m| ValidationHelpers.mentor_available?(m, max_mentees) }
+    mentors.select { |m| ValidationHelpers.mentor_available?(m) }
   end
 
   def self.available_mentors_excluding_applied(mentee_username)
@@ -146,6 +150,15 @@ class User < Sequel::Model
       end
     end
 
+    if self.role == "Mentor" && params[:mentee_capacity]
+      capacity = params[:mentee_capacity].to_i
+      if capacity > 0
+        self.mentee_capacity = capacity
+      else
+        return { success: false, error: "Invalid Mentee Capacity" }
+      end
+    end
+    
     self.background = params[:background]
     self.goals = params[:goals]
     self.save

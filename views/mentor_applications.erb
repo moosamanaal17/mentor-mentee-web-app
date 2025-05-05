@@ -1,6 +1,7 @@
 <%= erb :"common/header" %>
 <h1>Mentee Applications</h1>
-<p><strong>Current Capacity:</strong> <%= User.where(username: session[:username]).first.mentee_count || 0 %>/3</p>
+<% user = User.where(username: session[:username]).first %>
+<p><strong>Current Capacity:</strong> <%= user.mentee_count || 0 %>/<%= user.mentee_capacity || Setting.get("default_mentee_capacity") %></p>
 
 <% if @applications.empty? %>
   <p>No applications at the moment.</p>

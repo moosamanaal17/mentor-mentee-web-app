@@ -27,6 +27,10 @@
   <p><strong>Goals:</strong><br /><%= @user.goals %></p>
 <% end %>
 
+<% if @user.role == "Mentor" %>
+  <p><strong>Max Mentees you can Accept:</strong> <%= @user.mentee_capacity %></p>
+<% end %>
+
 <hr />
 
 <p><a href="/profile/edit">Edit Profile</a></p>

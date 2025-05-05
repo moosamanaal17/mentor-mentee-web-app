@@ -50,7 +50,9 @@ end
 
 module ValidationHelpers
 
-  def self.mentor_available?(mentor, max_mentees = 3)
-    mentor.mentee_count.nil? || mentor.mentee_count < max_mentees
+  def self.mentor_available?(mentor)
+    max = mentor.mentee_capacity.to_i || Setting.get("default_mentee_capacity").to_i
+    mentor.mentee_count.to_i < max
   end
+
 end

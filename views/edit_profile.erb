@@ -21,6 +21,13 @@
     <textarea name="goals" rows="4" cols="50"><%= h @user.goals %></textarea>
   </p>
 
+  <% if @user.role == "Mentor" %>
+    <p>Max Mentees you can Accept:<br />
+      <input type="number" name="mentee_capacity" min="1"
+          value="<%= @user.mentee_capacity %>" />
+    </p>
+  <% end %>
+  
   <p><input type="submit" value="Save Profile" /></p>
 </form>
 

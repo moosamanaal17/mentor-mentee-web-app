@@ -44,6 +44,13 @@
 
 <hr />
 
+<h3>Set the Default Mentee Capacity</h3>
+<form method="post" action="/admin/set_default_capacity">
+  <label for="default_capacity">Default Capacity for Mentors:</label>
+  <input type="number" name="default_capacity" min="1" value="<%= Setting.get('default_mentee_capacity') || 4 %>" />
+  <input type="submit" value="Save" />
+</form>
+
 <h2>Manage Withdrawals</h2>
 <p><a href="/admin/withdrawals">Review Withdrawal Requests</a></p>
 

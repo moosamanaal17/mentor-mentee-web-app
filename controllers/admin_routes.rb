@@ -45,3 +45,12 @@ post "/admin/withdrawals/:id/deny" do
   Withdrawal.deny(params[:id])
   redirect "/admin/withdrawals"
 end
+
+post "/admin/set_default_capacity" do
+  value = params["default_capacity"].to_i
+  if value > 0
+    Setting.set("default_mentee_capacity", value)
+  end
+  redirect "/admin/dashboard"
+end
+

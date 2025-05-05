@@ -14,7 +14,7 @@ class Application < Sequel::Model
     end
   
     mentor = User.where(username: mentor_username, role: "Mentor", verified: true).first
-    if mentor && (mentor.mentee_count || 0) >= 3
+    if mentor && !ValidationHelpers.mentor_available?(mentor)
       errors.add("mentor", "This mentor is no longer available.")
     end
   
@@ -57,7 +57,7 @@ class Application < Sequel::Model
   
     applications.each do |application|
       mentor = User.where(username: application.mentor_username).first
-      if mentor && mentor.mentee_count.to_i >= 3
+      if mentor && !ValidationHelpers.mentor_available?(mentor)
         full_mentor_usernames << mentor.username
       end
     end
@@ -96,7 +96,7 @@ class Application < Sequel::Model
     mentor = User.where(username: mentor_username).first
     return { success: false, error: "Mentor not found" } unless mentor
 
-    if mentor.mentee_count && mentor.mentee_count >= 3
+    if mentor.mentee_count && !ValidationHelpers.mentor_available?(mentor)
       return { success: false, error: "Mentor has reached full capacity" }
     end
 
@@ -120,4 +120,6 @@ class Application < Sequel::Model
     { success: true }
   end
 end
+
+
 

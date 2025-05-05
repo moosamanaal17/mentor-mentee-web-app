@@ -18,7 +18,7 @@ get "/mentors" do
   all_verified_mentors = User.where(role: "Mentor", verified: true).exclude(username: session[:username])
   
   @mentors = all_verified_mentors.reject do |mentor|
-    mentor.mentee_count && mentor.mentee_count >= 3
+    mentor.mentee_count && !ValidationHelpers.mentor_available?(mentor)
   end
 
   @applied = Application.where(mentee_username: session[:username]).map(:mentor_username)
