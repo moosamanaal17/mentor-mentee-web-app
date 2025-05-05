@@ -54,3 +54,41 @@ post "/admin/set_default_capacity" do
   redirect "/admin/dashboard"
 end
 
+get "/admin/users/mentors" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+  @role = "Mentor"
+  @users = User.where(role: "Mentor", verified: true).all
+
+  @eligible_mentors = User.where(
+    role: "Mentor",
+    year_of_study: "4th year",
+    experienced_badge: false
+  )
+  erb :admin_users
+end
+
+post "/admin/users/mentors/:username/badge" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+  user = User.find(username: params[:username])
+  if user && user.role == "Mentor" && user.year_of_study == "4th year"
+    user.update(experienced_badge: true)
+    redirect "/admin/users/mentors"
+  else
+    @error = "Invalid mentor selection."
+    redirect "/admin/users/mentors"
+  end
+end
+
+get "/admin/users/mentees" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+  @role = "Mentee"
+  @users = User.where(role: "Mentee", verified: true).all
+  @eligible_mentors = []
+  erb :admin_users
+end 
+
+get "/admin/matches" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+  @matches = Match.all
+  erb :admin_matches
+end

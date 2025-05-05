@@ -13,7 +13,8 @@ CREATE TABLE users (
   salt BLOB NOT NULL,
   data_crypt BLOB NOT NULL,
   mentee_count INTEGER DEFAULT 0,
-  mentee_capacity INTEGER
+  mentee_capacity INTEGER,
+  experienced_badge BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE applications (

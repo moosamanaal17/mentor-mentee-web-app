@@ -19,7 +19,8 @@
   <ul>
     <% @mentors.each_with_index do |mentor, index| %>
       <li>
-        <strong>ID:</strong> M<%= index + 1 %><br />
+        <strong>ID:</strong> M<%= index + 1 %> 
+        <% if mentor.experienced_badge %> 🌟 <% end %> <br />
         <strong>Year:</strong> <%= mentor.year_of_study %><br />
         <strong>Expertise:</strong> <%= mentor.background || 'N/A' %><br />
 

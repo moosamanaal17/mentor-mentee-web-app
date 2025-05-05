@@ -8,9 +8,10 @@
 
 <% mentor = User.where(username: session[:username]).first %>
 <% mentee_count = mentor&.mentee_count || 0 %>
-<% at_capacity = mentee_count >= 3 %>
+<% max_capacity = mentor.mentee_capacity || Setting.get("default_mentee_capacity").to_i %>
+<% at_capacity = mentee_count >= max_capacity %>
 
-<p><strong>Current Capacity:</strong> <%= mentee_count %> / 3 mentees assigned</p>
+<p><strong>Current Capacity:</strong> <%= mentee_count %>/<%= max_capacity %></p>
 
 <% if @waiting_list.empty? %>
   <p>No unmatched mentees on the waiting list.</p>
