@@ -11,7 +11,6 @@ get "/mentor/applications" do
   erb :mentor_applications
 end
 
-
 #mentors accepting/declining an Application
 post "/mentor/accept/:mentee_username" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
@@ -36,7 +35,7 @@ post "/mentor/report/:mentee_username" do
   redirect "/mentor/applications"
 end
 
-get "/mentee/waiting_list" do
+get "/mentee/waiting-list" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
   @waiting_list = Application.waiting_list
   erb :waiting_list

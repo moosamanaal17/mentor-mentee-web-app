@@ -32,28 +32,38 @@ RSpec.describe "dashboard controllers" do
 
     context "when logged in as Admin with users to verify" do
       it "shows pending users message" do
-        user = spec_new_default_user
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor.verified = false
+        mentor.save_changes
         spec_get_path_with_sessions_successful("/admin/dashboard", { "rack.session" => { logged_in: true, role: "Admin" } })
         expect(last_response.body).to include("Pending Users")
       end
 
       it "shows unverified user data" do
-        user = spec_new_default_user
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor.verified = false
+        mentor.save_changes
         spec_get_path_with_sessions_successful("/admin/dashboard", { "rack.session" => { logged_in: true, role: "Admin" } })
         expect(last_response.body).to include("Pending Users")
-        expect(last_response.body).to include(user.username)
-        expect(last_response.body).to include(user.email)
+        expect(last_response.body).to include(mentor.username)
+        expect(last_response.body).to include(mentor.email)
       end
 
       it "shows multiple unverified users data" do
-        user1 = add_user_to_db("user1", "a@gmail.com", "pass", "pass", "2nd year", "Mentor")
-        user2 = add_user_to_db("user2", "a@gmail.com", "pass", "pass", "2nd year", "Mentor")
-        user3 = add_user_to_db("user3", "a@gmail.com", "pass", "pass", "2nd year", "Mentor")
+        mentor1 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor1.verified = false
+        mentor1.save_changes
+        mentor2 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor2.verified = false
+        mentor2.save_changes
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        mentee.verified = false
+        mentee.save_changes
         spec_get_path_with_sessions_successful("/admin/dashboard", { "rack.session" => { logged_in: true, role: "Admin" } })
         expect(last_response.body).to include("Pending Users")
-        expect(last_response.body).to include(user1.username)
-        expect(last_response.body).to include(user2.email)
-        expect(last_response.body).to include(user3.role)
+        expect(last_response.body).to include(mentor1.username)
+        expect(last_response.body).to include(mentor2.email)
+        expect(last_response.body).to include(mentee.role)
       end
     end
 
@@ -62,34 +72,86 @@ RSpec.describe "dashboard controllers" do
         spec_get_path_with_sessions_successful("/admin/dashboard", { "rack.session" => { logged_in: true, role: "Admin" } })
         expect(last_response.body).to include("No admin accounts found.")
       end
+
+      it "does not show unverified admin data" do
+        admin = spec_new_default_user_with_year_and_role("", "Admin")
+        admin.verified = false
+        admin.save_changes
+        spec_get_path_with_sessions_successful("/admin/dashboard", { "rack.session" => { logged_in: true, role: "Admin" } })
+        expect(last_response.body).to include("All Current Admins")
+        expect(last_response.body).not_to include(admin.email)
+      end
     end
 
     context "when logged in as Admin with available admins" do
       it "shows admin data" do
-        user = add_user_to_db("user", "a@gmail.com", "pass", "pass", "", "Admin")
-        user.verified = true
-        user.save_changes
+        admin = spec_new_default_user_with_year_and_role("", "Admin")
         spec_get_path_with_sessions_successful("/admin/dashboard", { "rack.session" => { logged_in: true, role: "Admin" } })
         expect(last_response.body).to include("All Current Admins")
-        expect(last_response.body).to include(user.username)
-        expect(last_response.body).to include(user.email)
+        expect(last_response.body).to include(admin.username)
+        expect(last_response.body).to include(admin.email)
       end
 
       it "shows multiple admins data" do
-        user1 = add_user_to_db("user1", "a@gmail.com", "pass", "pass", "2nd year", "Admin")
-        user1.verified = true
-        user1.save_changes
-        user2 = add_user_to_db("user2", "a@gmail.com", "pass", "pass", "2nd year", "Admin")
-        user2.verified = true
-        user2.save_changes
-        user3 = add_user_to_db("user3", "a@gmail.com", "pass", "pass", "2nd year", "Admin")
-        user3.verified = true
-        user3.save_changes
+        admin1 = spec_new_default_user_with_year_and_role("", "Admin")
+        admin2 = spec_new_default_user_with_year_and_role("", "Admin")
+        admin3 = spec_new_default_user_with_year_and_role("", "Admin")
         spec_get_path_with_sessions_successful("/admin/dashboard", { "rack.session" => { logged_in: true, role: "Admin" } })
         expect(last_response.body).to include("All Current Admins")
-        expect(last_response.body).to include(user1.username)
-        expect(last_response.body).to include(user2.email)
-        expect(last_response.body).to include(user3.username)
+        expect(last_response.body).to include(admin1.username)
+        expect(last_response.body).to include(admin2.email)
+        expect(last_response.body).to include(admin3.username)
+      end
+    end
+  end
+
+  describe "POST /admin/verify/:username" do
+    context "when session role is different than Admin" do
+      it "redirects to login page" do
+        username = "mentor"
+        spec_post_and_redirect_to_login("/admin/verify/#{username}", { "rack.session" => { role: "Mentor" } })
+      end
+
+      it "redirects to login page" do
+        username = "mentee"
+        spec_post_and_redirect_to_login("/admin/verify/#{username}", { "rack.session" => { role: "Mentee" } })
+      end
+    end
+
+    context "when session role is Admin and user does not exist in the database" do
+      it "does not verifies the user and redirects to admin dashboard" do
+        username = "not_user"
+        post "/admin/verify/#{username}", {}, { "rack.session" => { role: "Admin" } }
+        expect(last_response).to be_redirect
+        expect(last_response.location).to end_with("/admin/dashboard")
+      end
+    end
+
+    context "when the user is already verified" do
+      it "remains verified and redirects to admin dashboard" do
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        mentee.verified = false
+        mentee.save_changes
+        post "/admin/verify/#{mentee.username}", {}, { "rack.session" => { role: "Admin" } }
+        mentee = User.where(username: mentee.username).first
+
+        expect(mentee.verified).to be true
+        expect(last_response).to be_redirect
+        expect(last_response.location).to end_with("/admin/dashboard")
+      end
+    end
+
+    context "when user with username param is found in database" do
+      it "verifies the user and redirects to admin dashboard" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor.verified = false
+        mentor.save_changes
+        post "/admin/verify/#{mentor.username}", {}, { "rack.session" => { role: "Admin" } }
+        mentor = User.where(username: mentor.username).first
+
+        expect(mentor.verified).to be true
+        expect(last_response).to be_redirect
+        expect(last_response.location).to end_with("/admin/dashboard")
       end
     end
   end
@@ -140,6 +202,50 @@ RSpec.describe "dashboard controllers" do
       it "shows the Mentee dashboard" do
         spec_get_path_with_sessions_successful("/mentee/dashboard", { "rack.session" => { logged_in: true, role: "Mentee" } })
         expect(last_response.body).to include("Welcome, Mentee!")
+      end
+    end
+
+    context "when mentee has not created any application yet" do
+      it "shows a no applications message" do
+        spec_get_path_with_sessions_successful("/mentee/dashboard", { "rack.session" => { logged_in: true, role: "Mentee" } })
+        expect(last_response.body).to include("Welcome, Mentee!")
+        expect(last_response.body).to include("You haven't applied to any mentors yet.")
+      end
+    end
+
+    context "when mentee has created applications" do
+      it "shows applications data" do
+        mentor1 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor2 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        application1 = spec_new_default_application_with_mentor_and_mentee(mentor1, mentee)
+        application2 = spec_new_default_application_with_mentor_and_mentee(mentor2, mentee)
+        spec_get_path_with_sessions_successful("/mentee/dashboard",
+          { "rack.session" => { logged_in: true, role: "Mentee", username: mentee.username } })
+        expect(last_response.body).to include(mentor1.username)
+        expect(last_response.body).to include(mentor2.username)
+        expect(last_response.body).to include(application1.status.capitalize)
+        expect(last_response.body).to include(application2.justification)
+      end
+    end
+
+    # one test for different applications status
+
+    context "when mentee's pending applications are invalid due to a mentor being unavailable" do
+      it "shows unavailable mentors names notifications" do
+        mentor1 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor2 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        application1 = spec_new_default_application_with_mentor_and_mentee(mentor1, mentee)
+        application2 = spec_new_default_application_with_mentor_and_mentee(mentor2, mentee)
+        mentor1.mentee_count = 3
+        mentor1.save_changes
+        mentor2.mentee_count = 3
+        mentor2.save_changes
+        spec_get_path_with_sessions_successful("/mentee/dashboard",
+          { "rack.session" => { logged_in: true, role: "Mentee", username: mentee.username } })
+        expect(last_response.body).to include("Your selected mentor #{mentor1.username} is no longer available.")
+        expect(last_response.body).to include("Your selected mentor #{mentor2.username} is no longer available.")
       end
     end
   end

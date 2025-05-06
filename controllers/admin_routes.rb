@@ -6,12 +6,11 @@ end
 post "/admin_signup" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
 
-  result = User.create_admin(params["email"], params["password"])
-
-  if result[:success]
-    @message = "New admin created successfully. Username is #{result[:username]}"
+  admin = User.new
+  if admin.create_admin(params)
+    @message = "New admin created successfully. Username is #{admin.username}"
   else 
-    @error = "Failed to create an Admin"
+    @error = "Failed to create an Admin: " + admin.errors.full_messages.join(", ")
   end
   
   erb :admin_signup
@@ -26,7 +25,8 @@ end
 
 post "/admin/verify/:username" do
   redirect "/login" unless session[:role] == "Admin"
-  User.verify(params[:username]) 
+  user = User.where(username: params[:username]).first
+  user.verify if user
   redirect "/admin/dashboard"
 end
 
