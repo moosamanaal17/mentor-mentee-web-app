@@ -1,29 +1,33 @@
 <%= erb :"common/header" %>
 
-<h1>Log in</h1>
-  
-<p>Please enter your username and password.</p>
+<h2 id="loginHeader">University of Steele City</h2>
 
-<% if @error %>
-  <p style="color:red"><%= @error %></p>
-<% end %>
+<div id="loginBox">
+  <h1 id="loginTitle">Log in</h1>
 
-<form action="/login" method="post">
-  <p>
-    <label for="username">Username:</label><br />
-    <input type="text" id="username" name="username" required />
-  </p>
+  <div id="loginBubble">
+    <% if @error %>
+      <p style="color:red"><%= @error %></p>
+    <% end %>
 
-  <p>
-    <label for="password">Password:</label><br />
-    <input type="password" id="password" name="password" required />
-  </p>
+    <form action="/login" method="post">
+      <p>
+        <label for="username">Username</label><br>
+        <input type="text" id="username" name="username" required />
+      </p>
 
+      <p>
+        <label for="password">Password</label><br>
+        <input type="password" id="password" name="password" required />
+      </p>
 
-  <p><input type="submit" value="Login"/></p>
+      <p><input type="submit" value="Login"/></p>
+    </form>
+  </div>
 
-</form>
+  <p id="loginLink"><a href="/signup">Don't have an account? Sign Up</a></p>
+</div> 
 
-<p><a href="/signup">Don't have an account? Sign Up</a></p>
-  
+<h2 id = "loginFooter"> 2025 University of Steele City </h2>
+
 <%= erb :"common/footer" %>
