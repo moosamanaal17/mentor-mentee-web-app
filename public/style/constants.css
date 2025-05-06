@@ -1,0 +1,74 @@
+body {
+  height: 0;
+  margin: 0;
+  background-color: #ede8f5;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+ul li {
+  text-align: left;
+}
+
+#header {
+  color: grey;
+  padding: 1% 0 1% 1%;
+  text-align: left;
+  font-size: 2em;
+  font-weight: 600;
+}
+
+#footer {
+  position: flex;
+  bottom: 0;
+  width: 100%;
+  text-align: center;
+  padding: 30px 0 30px 0;
+  margin: 5% 0 0 0;
+  font-weight: 800;
+}
+
+#box {
+  color: grey;
+  text-align: center;
+  padding: 30px 10px 5px 10px;
+  background-color: #dae4f9;
+  margin: 3% 35% 0.5% 35%;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
+  }
+
+#title {
+  padding: 1rem;
+  text-align: center;
+  font-size: 1.5em;
+  font-weight: 700;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  margin: 0;
+}
+
+@media screen and (max-height: 500px){
+  #box {
+    margin-top: 0;
+  }
+  #footer {
+    padding: 5px 0 5px 0;
+  }
+}
+
+#submit input[type="submit"] {
+  background-color: #7091e6;
+  color: white;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s ease-in-out;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+}
+
+#submit input[type="submit"]:hover {
+  background-color: #627ec5;
+}

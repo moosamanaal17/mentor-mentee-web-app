@@ -1,64 +1,74 @@
 <%= erb :"common/header" %>
+<title>Mentee Dash</title>
 
-<h1>Welcome, Mentee!</h1>
+<h2 id="header">University of Steele City</h2>
 
-<% if session[:block_browsing] %>
-  <p><strong><%= session[:block_browsing] %></strong></p>
-  <% session[:block_browsing] = nil %>
-<% end %>
+<div id="box">
+  <h1 id="title">Welcome, Mentee!</h1>
 
-<p>This is your mentee dashboard. Here you can:</p>
-<ul>
-  <li>Match with a Mentor of your preference</li>
-  <li>Update your profile and goals</li>
-  <li>Send feedback about mentorship</li>
-</ul>
+  <% if session[:block_browsing] %>
+    <p><strong><%= session[:block_browsing] %></strong></p>
+    <% session[:block_browsing] = nil %>
+  <% end %>
 
-<p>
-  <a href="/mentors"><strong>Browse Available Mentors</strong></a>
-</p>
-
-<h2>Your Mentor Applications</h2>
-
-<% if @applications.empty? %>
-  <p>You haven't applied to any mentors yet.</p>
-<% else %>
+  <p>This is your mentee dashboard. Here you can:</p>
   <ul>
-    <% @applications.each do |app| %>
-      <li>
-        <strong>Mentor:</strong>
-        <% if app.mentor_username == "none" %>
-          (Waiting list)
-        <% else %>
-          <%= app.mentor_username %>
-        <% end %><br />
-        <strong>Status:</strong>
-        <% if app.status == "withdrawn" %>
-          <span style="color:gray;"><strong>Withdrawn</strong></span>
-        <% else %>
-          <%= app.status.capitalize %>
-        <% end %><br />
-        <strong>Justification:</strong> <%= app.justification %><br />
-        <strong>Submitted:</strong> <%= app.created_at.strftime("%d %b %Y") if app.created_at %>
-      </li>
-      <hr />
-    <% end %>
+    <li>Match with a Mentor of your preference</li>
+    <li>Update your profile and goals</li>
+    <li>Send feedback about mentorship</li>
   </ul>
-<% end %>
 
-<% unless @notifications.empty? %>
-  <div style="color: red;">
-    <p><strong>Notification:</strong></p>
+  <p>
+    <a href="/mentors"><strong>Browse Available Mentors</strong></a>
+  </p>
+
+  <hr />
+
+  <h2>Your Mentor Applications</h2>
+
+  <% if @applications.empty? %>
+    <p>You haven't applied to any mentors yet.</p>
+  <% else %>
     <ul>
-      <% @notifications.each do |mentor_username| %>
-        <li>Your selected mentor <%= mentor_username %> is no longer available.</li>
+      <% @applications.each do |app| %>
+        <li>
+          <strong>Mentor:</strong>
+          <% if app.mentor_username == "none" %>
+            (Waiting list)
+          <% else %>
+            <%= app.mentor_username %>
+          <% end %><br />
+          <strong>Status:</strong>
+          <% if app.status == "withdrawn" %>
+            <span style="color:gray;"><strong>Withdrawn</strong></span>
+          <% else %>
+            <%= app.status.capitalize %>
+          <% end %><br />
+          <strong>Justification:</strong> <%= app.justification %><br />
+          <strong>Submitted:</strong> <%= app.created_at.strftime("%d %b %Y") if app.created_at %>
+        </li>
       <% end %>
     </ul>
-  </div>
-<% end %>
+  <% end %>
 
-<p><a href="/mentee/match">View Your Mentor</a></p>
-<p><a href="/profile">View Profile</a></p>
-<p><a href="/logout">Logout</a></p>
+  <hr />
+
+  <% unless @notifications.empty? %>
+    <div style="color: red;">
+      <p><strong>Notification:</strong></p>
+      <ul>
+        <% @notifications.each do |mentor_username| %>
+          <li>Your selected mentor <%= mentor_username %> is no longer available.</li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <p><a href="/mentee/match">View Your Mentor</a></p>
+  <p><a href="/profile">View Profile</a></p>
+  <p><a href="/logout">Logout</a></p>
+</div>
+
+<h2 id = "footer"> 2025 University of Steele City </h2>
 
 <%= erb :"common/footer" %>

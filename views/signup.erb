@@ -1,9 +1,11 @@
 <%= erb :"common/header" %>
+<title>USC Sign Up</title>
+<link rel="stylesheet" href="style/signup.css">
 
-<h2 id="loginHeader">University of Steele City</h2>
+<h2 id="header">University of Steele City</h2>
 
-<div id="loginBox">
-  <h1 id="loginTitle">Create your profile</h1>
+<div id="box">
+  <h1 id="title">Create your profile</h1>
     
   <form method="post" action="/signup">
     
@@ -50,7 +52,7 @@
 
       <div id="signupBubble">
         <p>Year of studies: <br />
-          <select name="year_of_study" required>
+          <select id="signupDropbox" name="year_of_study" required>
             <option value="">----Select year----</option>
             <option value="1st year">1st year</option>
             <option value="2nd year">2nd year</option>
@@ -85,17 +87,16 @@
       <% end %>
     <% end %>
 
-    <p id="profileSubmit"><input type="submit" value="Create Profile" /></p>
+    <p id="submit"><input type="submit" value="Create Profile" /></p>
 
   </form>
 
-  <br></br>
+  <hr />
 
   <p><a href="/login">Back to log in</a></p>
 
 </div>
 
-<h2 id = "loginFooter"> 2025 University of Steele City </h2>
-
+<h2 id = "footer"> 2025 University of Steele City </h2>
   
 <%= erb :"common/footer" %>

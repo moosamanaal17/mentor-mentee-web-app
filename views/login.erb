@@ -1,9 +1,11 @@
 <%= erb :"common/header" %>
+<title>USC Login</title>
+<link rel="stylesheet" href="style/login.css">
 
-<h2 id="loginHeader">University of Steele City</h2>
+<h2 id="header">University of Steele City</h2>
 
-<div id="loginBox">
-  <h1 id="loginTitle">Welcome!</h1>
+<div id="box">
+  <h1 id="title">Welcome!</h1>
 
   <p>Please enter your details<p>
 
@@ -25,17 +27,17 @@
         <input type="password" id="password" name="password" required />
       </p>
 
-      <p><input type="submit" value="Login"/></p>
+      <p id="submit"><input type="submit" value="Login"/></p>
     </form>
   </div>
 
-  <br></br>
+  <hr />
 
-  <p id="loginLink"><a href="/signup">Don't have an account? Sign Up</a></p>
-
-  <br></br>
+  <br />
+  <p><a href="/signup">Don't have an account? Sign Up</a></p>
+  <br />
 </div> 
 
-<h2 id = "loginFooter"> 2025 University of Steele City </h2>
+<h2 id = "footer"> 2025 University of Steele City </h2>
 
 <%= erb :"common/footer" %>

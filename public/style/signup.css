@@ -1,0 +1,41 @@
+#signupBubble {
+  padding: 10px 0 10px 0;
+  text-align: center;
+  display: inline-block;
+  width: 45%;
+  vertical-align: top;
+  box-sizing: border-box;
+}
+
+#signupContainer {
+  text-align: center;
+}
+
+@media screen and (max-width: 1325px) {
+  #signupBubble {
+    display: block;
+    width: 100%;
+  }
+}
+
+#signupBubble input[type="text"],
+#signupBubble input[type="password"] {
+  padding: 0.5rem;
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+@media screen and (max-width: 1000px) {
+  #signupBubble input[type="text"],
+  #signupBubble input[type="password"] {
+      padding: 0.1rem;
+      font-size: 0.75rem;
+  }
+}
+
+#signupDropbox {
+  border-radius: 6px;
+  border-color: lightgrey;
+}
+
