@@ -20,12 +20,30 @@ class Withdrawal < Sequel::Model(:withdrawals)
     withdrawal = where(id: id).first
     return unless withdrawal
 
-    Match.where(mentor_username: withdrawal.role == "Mentor" ? withdrawal.requester : withdrawal.target,
-                mentee_username: withdrawal.role == "Mentor" ? withdrawal.target : withdrawal.requester).delete
+    if withdrawal.role == "Mentor"
+      mentor_username = withdrawal.requester
+      mentee_username = withdrawal.target
+    else
+      mentor_username = withdrawal.target
+      mentee_username = withdrawal.requester
+    end
 
-    mentor_username = withdrawal.role == "Mentor" ? withdrawal.requester : withdrawal.target
-    User.where(username: mentor_username).update(mentee_count: Sequel.lit("mentee_count - 1"))
+    Application.where(
+      mentor_username: mentor_username,
+      mentee_username: mentee_username
+    ).update(status: "withdrawn")
+
+    Match.where(
+      mentor_username: mentor_username,
+      mentee_username: mentee_username
+    ).delete
+
+    mentor = User.where(username: mentor_username).first
     
+    if mentor && mentor.mentee_count && mentor.mentee_count > 0
+      mentor.update(mentee_count: mentor.mentee_count - 1)
+    end
+
     withdrawal.update(status: "approved")
   end
   

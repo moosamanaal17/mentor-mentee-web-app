@@ -12,7 +12,9 @@ CREATE TABLE users (
   iv BLOB NOT NULL,
   salt BLOB NOT NULL,
   data_crypt BLOB NOT NULL,
-  mentee_count INTEGER DEFAULT 0
+  mentee_count INTEGER DEFAULT 0,
+  mentee_capacity INTEGER,
+  experienced_badge BOOLEAN DEFAULT FALSE
 );
 
 CREATE TABLE applications (
@@ -49,3 +51,9 @@ CREATE TABLE withdrawals (
   status TEXT CHECK(status IN('pending', 'approved', 'denied')) DEFAULT 'pending',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE default_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT
+);
+

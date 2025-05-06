@@ -1,29 +1,43 @@
 <%= erb :"common/header" %>
+<title>USC Login</title>
+<link rel="stylesheet" href="style/login.css">
 
-<h1>Log in</h1>
-  
-<p>Please enter your username and password.</p>
+<h2 id="header">University of Steele City</h2>
 
-<% if @error %>
-  <p style="color:red"><%= @error %></p>
-<% end %>
+<div id="box">
+  <h1 id="title">Welcome!</h1>
 
-<form action="/login" method="post">
-  <p>
-    <label for="username">Username:</label><br />
-    <input type="text" id="username" name="username" required />
-  </p>
+  <p>Please enter your details<p>
 
-  <p>
-    <label for="password">Password:</label><br />
-    <input type="password" id="password" name="password" required />
-  </p>
+  <br></br>
 
+  <div id="loginBubble">
+    <% if @error %>
+      <p style="color:red"><%= @error %></p>
+    <% end %>
 
-  <p><input type="submit" value="Login"/></p>
+    <form action="/login" method="post">
+      <p>
+        <label for="username">Username</label><br>
+        <input type="text" id="username" name="username" required />
+      </p>
 
-</form>
+      <p>
+        <label for="password">Password</label><br>
+        <input type="password" id="password" name="password" required />
+      </p>
 
-<p><a href="/signup">Don't have an account? Sign Up</a></p>
-  
+      <p id="submit"><input type="submit" value="Login"/></p>
+    </form>
+  </div>
+
+  <hr />
+
+  <br />
+  <p><a href="/signup">Don't have an account? Sign Up</a></p>
+  <br />
+</div> 
+
+<h2 id = "footer"> 2025 University of Steele City </h2>
+
 <%= erb :"common/footer" %>

@@ -22,6 +22,7 @@ end
 
 post "/mentor/decline/:mentee_username" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
+
   application = Application.where(mentor_username: session[:username],
                                   mentee_username: params[:mentee_username]).first
 
@@ -41,11 +42,36 @@ get "/mentee/waiting-list" do
   erb :waiting_list
 end
 
+post "/mentor/waiting_list/accept/:mentee_username" do 
+  redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
+
+  result = Application.accept_from_waiting_list(session[:username], params[:mentee_username])
+
+  if result[:success]
+    redirect "/mentee/waiting_list"
+  else
+    @error = result[:error]
+    @waiting_list = Application.waiting_list
+    erb :waiting_list
+  end
+end
+
 #view assigned mentor (for mentor)
 get "/mentor/matches" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
-  @matches = Match.active_only.where(mentor_username: session[:username]).all
-  @mentees = User.where(username: @matches.map(&:mentee_username)).all
+
+  withdrawn = Application.where(
+    mentor_username: session[:username],
+    status: "withdrawn"
+  ).map(:mentee_username)
+
+  @matches = Match.active_only
+    .where(mentor_username: session[:username])
+    .exclude(mentee_username: withdrawn)
+    .all
+    
+  @mentees = User.where(username: @matches.map { |m| m.mentee_username }).all
+
   erb :mentor_matches
 end
 

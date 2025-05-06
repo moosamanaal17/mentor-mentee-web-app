@@ -1,0 +1,24 @@
+#loginBubble {
+  color: rgb(53, 52, 52);
+  padding: 10px 0 10px 0;
+  text-align: center;
+}
+
+#loginBubble input[type="text"],
+#loginBubble input[type="password"] {
+  padding: 0.5rem;
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+@media screen and (max-width: 1000px) {
+  #loginBubble input[type="text"],
+  #loginBubble input[type="password"] {
+      padding: 0.1rem;
+      font-size: 0.75rem;
+  }
+  #box {
+    margin-top: 12%;
+  }
+}

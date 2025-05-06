@@ -1,92 +1,102 @@
 <%= erb :"common/header" %>
+<title>USC Sign Up</title>
+<link rel="stylesheet" href="style/signup.css">
 
-  <h1>Create your profile</h1>
-  
-<form method="post" action="/signup">
-  
-  <% unless @error.nil? %>
-    <p><strong class="error"><%= @error %></strong></p>
-  <% end %>
+<h2 id="header">University of Steele City</h2>
 
-  <p>Username: <br />
-    <input type="text" name="username" value="<%= h @user.username %>" required />
-    <% if @user.errors.include?("username") %>
-      <% @user.errors["username"].each do |error| %>
-        <p style="color:red">Username <%= error %></p>
+<div id="box">
+  <h1 id="title">Create your profile</h1>
+    
+  <form method="post" action="/signup">
+    
+    <div id="signupContainer">
+      <div id="signupBubble">
+        <% unless @error.nil? %>
+          <p><strong class="error"><%= @error %></strong></p>
+        <% end %>
+
+        <p>Username: <br />
+          <input type="text" name="username" value="<%= h @user.username %>" required />
+          <% if @user.errors.include?("username") %>
+            <% @user.errors["username"].each do |error| %>
+              <p style="color:red">Username <%= error %></p>
+            <% end %>
+          <% end %>
+        </p>
+
+        <p>Email: <br />
+        <input type="text" name="email" value="<%= h @user.email %>" required/>
+          <% if @user.errors.include?("email") %>
+            <% @user.errors["email"].each do |error| %>
+              <p style="color:red">Email <%= error %></p>
+            <% end %>
+          <% end %>
+        </p>
+
+        <p>Password: <br />
+        <input type="password" name="password" required/></p>
+          <% if @user.errors.include?("password") %>
+            <% @user.errors["password"].each do |error| %>
+              <p style="color:red">Password <%= error %></p>
+            <% end %>
+          <% end %>
+        
+        <p>Confirm Password: <br />
+        <input type="password" name="confirm_password" required/></p>
+          <% if @user.errors.include?("confirm_password") %>
+            <% @user.errors["confirm_password"].each do |error| %>
+              <p style="color:red">Password <%= error %></p>
+            <% end %>
+          <% end %>
+      </div>
+
+      <div id="signupBubble">
+        <p>Year of studies: <br />
+          <select id="signupDropbox" name="year_of_study" required>
+            <option value="">----Select year----</option>
+            <option value="1st year">1st year</option>
+            <option value="2nd year">2nd year</option>
+            <option value="3rd year">3rd year</option>
+            <option value="4th year">4th year</option>
+          </select>
+        </p>  
+
+        <p>Role: <br />
+          <input type="radio" id="mentor" name="role" value="Mentor" <%= 'checked' if @user.role == 'Mentor' %> />
+          <label for="mentor">Mentor</label>
+          <input type="radio" id="mentee" name="role" value="Mentee" <%= 'checked' if @user.role == 'Mentee' %> />
+          <label for="mentee">Mentee</label><br>
+        </p>
+
+        <% if @user.errors.include?("role") %>
+          <% @user.errors["role"].each do |error| %>
+            <p style="color:red">Role <%= error %></p>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+
+    <p>
+      <input type="checkbox" name="terms" />
+      I agree to the <a href="/terms">Terms & Conditions</a>
+    </p>
+
+    <% if @user.errors.include?("terms") %>
+      <% @user.errors["terms"].each do |error| %>
+        <p style="color:red">Terms & Conditions <%= error %></p>
       <% end %>
     <% end %>
-  </p>
 
-  <p>Email: <br />
-  <input type="text" name="email" value="<%= h @user.email %>" required/>
-    <% if @user.errors.include?("email") %>
-      <% @user.errors["email"].each do |error| %>
-        <p style="color:red">Email <%= error %></p>
-      <% end %>
-    <% end %>
-  </p>
+    <p id="submit"><input type="submit" value="Create Profile" /></p>
 
-  <p>Password: <br />
-  <input type="password" name="password" required/></p>
-    <% if @user.errors.include?("password") %>
-      <% @user.errors["password"].each do |error| %>
-        <p style="color:red">Password <%= error %></p>
-      <% end %>
-    <% end %>
-  
-  <p>Confirm Password: <br />
-  <input type="password" name="confirm_password" required/></p>
-    <% if @user.errors.include?("confirm_password") %>
-      <% @user.errors["confirm_password"].each do |error| %>
-        <p style="color:red">Password <%= error %></p>
-      <% end %>
-    <% end %>
+  </form>
 
-  <p>Year of studies: <br />
-    <select name="year_of_study" required>
-      <option value="">----Select year----</option>
-      <option value="1st year">1st year</option>
-      <option value="2nd year">2nd year</option>
-      <option value="3rd year">3rd year</option>
-      <option value="4th year">4th year</option>
-    </select>
-  </p>
-  <% if @user.errors.include?("year_of_study") %>
-    <% @user.errors["year_of_study"].each do |error| %>
-      <p style="color:red">Year of study <%= error %></p>
-    <% end %>
-  <% end %>
+  <hr />
 
-  <p>Role: <br />
-    <input type="radio" id="mentor" name="role" value="Mentor" <%= 'checked' if @user.role == 'Mentor' %> />
-    <label for="mentor">Mentor</label>
-    <input type="radio" id="mentee" name="role" value="Mentee" <%= 'checked' if @user.role == 'Mentee' %> />
-    <label for="mentee">Mentee</label><br>
-  </p>
+  <p><a href="/login">Back to log in</a></p>
 
-  <% if @user.errors.include?("role") %>
-    <% @user.errors["role"].each do |error| %>
-      <p style="color:red">Role <%= error %></p>
-    <% end %>
-  <% end %>
+</div>
 
-  <p>
-    <input type="checkbox" name="terms" />
-    I agree to the <a href="/terms">Terms & Conditions</a>
-  </p>
-
-  <% if @user.errors.include?("terms") %>
-    <% @user.errors["terms"].each do |error| %>
-      <p style="color:red">Terms & Conditions <%= error %></p>
-    <% end %>
-  <% end %>
-
-  <p><input type="submit" value="Create Profile" /></p>
-
-</form>
-
-<p><a href="/login">Back to log in</a></p>
-
-<p><a href="/admin_signup">Admin Request</a></p>
+<h2 id = "footer"> 2025 University of Steele City </h2>
   
 <%= erb :"common/footer" %>

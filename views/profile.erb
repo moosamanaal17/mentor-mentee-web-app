@@ -1,46 +1,69 @@
 <%= erb :"common/header" %>
+<title>Mentee Profile</title>
+<link rel="stylesheet" href="style/profile.css">
 
-<h1>Your Profile</h1>
+<h2 id="header">University of Steele City</h2>
 
-<% if @message %>
-  <p style="color:green"><%= @message %></p>
-<% elsif @error %>
-  <p style="color:red"><%= @error %></p>
-<% end %>
+<div id="box">
+  <h1 id="title">Your Profile</h1>
 
-<% if @user && @user.profile_pic %>
-  <p><strong>Profile Picture:</strong><br />
-    <img src="<%= @user.profile_pic %>" alt="Profile Picture" style="max-width:200px;" />
-  </p>
-<% end %>
+  <br></br>
 
-<p><strong>Username:</strong> <%= @user.username %></p>
-<p><strong>Email:</strong> <%= @user.email %></p>
-<p><strong>Role:</strong> <%= @user.role %></p>
-<p><strong>Year of Study:</strong> <%= @user.year_of_study %></p>
+  <% if @message %>
+    <p style="color:green"><%= @message %></p>
+  <% elsif @error %>
+    <p style="color:red"><%= @error %></p>
+  <% end %>
 
-<% if @user.background %>
-  <p><strong>Background:</strong><br /><%= @user.background %></p>
-<% end %>
+  <% if @user && @user.profile_pic %>
+    <p><strong>Profile Picture:</strong><br />
+      <img src="<%= @user.profile_pic %>" alt="Profile Picture" style="max-width:200px;" />
+    </p>
+  <% end %>
 
-<% if @user.goals %>
-  <p><strong>Goals:</strong><br /><%= @user.goals %></p>
-<% end %>
+  <% if @user.role == "Mentor" && @user.experienced_badge == true %>
+    <img src="/public/images/badge.png" alt="Experienced Mentor Badge" width="20" height="20" />
+  <% end %>
 
-<hr />
+  <p><strong>Username:</strong> <%= @user.username %></p>
+  <p><strong>Email:</strong> <%= @user.email %></p>
+  <p><strong>Role:</strong> <%= @user.role %></p>
+  <p><strong>Year of Study:</strong> <%= @user.year_of_study %></p>
 
-<p><a href="/profile/edit">Edit Profile</a></p>
+  <% if @user.background %>
+    <p><strong>Background:</strong><br /><%= @user.background %></p>
+  <% end %>
 
-<% if session[:role] == "Admin" %>
-  <p><a href="/admin/dashboard">Back to Dashboard</a></p>
-<% elsif session[:role] == "Mentor" %>
-  <p><a href="/mentor/dashboard">Back to Dashboard</a></p>
-<% elsif session[:role] == "Mentee" %>
-  <p><a href="/mentee/dashboard">Back to Dashboard</a></p>
-<% else %>
-  <p><a href="/">Back to Dashboard</a></p>
-<% end %>
+  <% if @user.goals %>
+    <p><strong>Goals:</strong><br /><%= @user.goals %></p>
+  <% end %>
 
-<p><a href="/logout">Logout</a></p>
+  <% if @user.role == "Mentor" %>
+    <p><strong>Max Mentees you can Accept:</strong> <%= @user.mentee_capacity %></p>
+  <% end %>
+
+  <br></br>
+  <hr />
+  <br></br>
+
+
+  <p><a href="/profile/edit">Edit Profile</a></p>
+
+  <% if session[:role] == "Admin" %>
+    <p><a href="/admin/dashboard">Back to Dashboard</a></p>
+  <% elsif session[:role] == "Mentor" %>
+    <p><a href="/mentor/dashboard">Back to Dashboard</a></p>
+  <% elsif session[:role] == "Mentee" %>
+    <p><a href="/mentee/dashboard">Back to Dashboard</a></p>
+  <% else %>
+    <p><a href="/">Back to Dashboard</a></p>
+  <% end %>
+
+  <p><a href="/logout">Logout</a></p>
+
+  <br></br>
+</div>
+
+<h2 id = "footer"> 2025 University of Steele City </h2>
 
 <%= erb :"common/footer" %>

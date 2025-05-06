@@ -1,12 +1,38 @@
 <%= erb :"common/header" %>
 
-<h1>Mentees Waiting More than One Week</h1>
+<h1>Mentees on Waiting List</h1>
+
+<% if @error %>
+  <p style="color: red;"><strong><%= @error %></strong></p>
+<% end %>
+
+<% mentor = User.where(username: session[:username]).first %>
+<% mentee_count = mentor&.mentee_count || 0 %>
+<% max_capacity = mentor.mentee_capacity || Setting.get("default_mentee_capacity").to_i %>
+<% at_capacity = mentee_count >= max_capacity %>
+
+<p><strong>Current Capacity:</strong> <%= mentee_count %>/<%= max_capacity %></p>
+
 <% if @waiting_list.empty? %>
-  <p>No unmatched mentees waiting more than a weel.</p>
+  <p>No unmatched mentees on the waiting list.</p>
 <% else %>
   <ul>
     <% @waiting_list.each do |app| %>
-      <li><strong>Mentee:</strong> <%= app.mentee_username %> (applied <%= app.created_at.strftime("%d %b %Y") %>)</li>
+      <li>
+        <strong>Year:</strong> <%= User.where(username: app.mentee_username).first&.year_of_study || "N/A" %><br>
+        <strong>Background:</strong> <%= User.where(username: app.mentee_username).first&.background %><br>
+        <strong>Goals:</strong> <%= User.where(username: app.mentee_username).first&.goals %><br>
+        <strong>Justification:</strong> <%= app.justification %><br>
+        <strong>Submitted:</strong> <%= app.created_at.strftime("%d %b %Y") %>   
+        <% if at_capacity %>
+          <p>You have reahced your mentee capacity.</p>
+        <% else %>
+          <form method="post" action="/mentor/waiting_list/accept/<%= mentee.username %>">
+            <input type="submit" value="Accept Mentee" />
+          </form>
+        <% end %>  
+      </li>
+      <hr>
     <% end %>
   </ul>
 <% end %>
