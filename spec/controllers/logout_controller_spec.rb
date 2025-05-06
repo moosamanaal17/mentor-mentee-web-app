@@ -10,8 +10,9 @@ RSpec.describe "logout controller" do
       it "clears sessions and shows logout page" do
         get "/logout", {}, { "rack.session" => { logged_in: true, role: "Mentor" }}
 
-        expect(last_request.env["rack.session"][:logged_in]).to be_nil
-        expect(last_request.env["rack.session"][:role]).to be_nil
+        session = last_request.env["rack.session"]
+        expect(session[:logged_in]).to be_nil
+        expect(session[:role]).to be_nil
         expect(last_response.status).to eq(200)
         expect(last_response.body).to include("Logged out")
       end

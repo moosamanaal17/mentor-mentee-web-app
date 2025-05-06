@@ -13,14 +13,14 @@ end
 
 post "/profile/edit" do
   redirect "/login" unless session[:logged_in]
-  @user = User.find_by_username(session[:username])
+  @user = User.where(username: session[:username]).first
 
   result = @user.update_profile(params)
 
-  if result[:success]
+  if result
     redirect "/profile"
   else
-    @error = result[:error]
+    @error = @user.errors
     erb :edit_profile
   end
 end

@@ -24,7 +24,19 @@ RSpec.describe "mentors controllers" do
     end
 
     context "when logged in as Mentee with no available mentors" do
-      it "shows available no mentors available message" do
+      it "shows a no available mentors message" do
+        spec_get_path_with_sessions_successful("/mentors", { "rack.session" => { logged_in: true, role: "Mentee" } })
+        expect(last_response.body).to include("Available Mentors")
+        expect(last_response.body).to include("No mentors currently available.")
+      end
+    end
+
+    context "when no verified mentors are available" do
+      it "shows a no available mentors message" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor.verified = false
+        mentor.save_changes
+    
         spec_get_path_with_sessions_successful("/mentors", { "rack.session" => { logged_in: true, role: "Mentee" } })
         expect(last_response.body).to include("Available Mentors")
         expect(last_response.body).to include("No mentors currently available.")
@@ -33,35 +45,99 @@ RSpec.describe "mentors controllers" do
 
     context "when logged in as Mentee with available mentors" do
       it "shows available mentors" do
-        user = spec_new_default_user
-        user.verified = true
-        user.save_changes
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
         spec_get_path_with_sessions_successful("/mentors", { "rack.session" => { logged_in: true, role: "Mentee" } })
         expect(last_response.body).to include("Available Mentors")
-        expect(last_response.body).to include("2nd year")
+        expect(last_response.body).to include(mentor.year_of_study)
       end
 
       it "shows correct number of mentors with respective data" do
-        user1 = add_user_to_db("user1", "a@gmail.com", "pass", "pass", "2nd year", "Mentor")
-        user1.verified = true
-        user1.save_changes
-        user2 = add_user_to_db("user2", "a@gmail.com", "pass", "pass", "2nd year", "Mentor")
-        user2.verified = true
-        user2.save_changes
-        user3 = add_user_to_db("user3", "a@gmail.com", "pass", "pass", "2nd year", "Mentor")
-        user3.verified = true
-        user3.save_changes
+        mentor1 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor2 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor3 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
         spec_get_path_with_sessions_successful("/mentors", { "rack.session" => { logged_in: true, role: "Mentee" } })
         expect(last_response.body).to include("Available Mentors")
         expect(last_response.body).to include("M3")
       end
     end
 
+    context "when the mentee has created an application" do
+      it "shows an application message" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        application = spec_new_default_application_with_mentor_and_mentee(mentor, mentee)
+        spec_get_path_with_sessions_successful("/mentors",
+          { "rack.session" => { logged_in: true, role: "Mentee", username: mentee.username } })
+        expect(last_response.body).to include("Available Mentors")
+        expect(last_response.body).to include("You have already applied to this mentor.")
+      end
+    end
+  end
 
-    # more tests for mentee applications
-    #
-    #
-    #
-    #
+  describe "/mentors/apply/:mentor_username" do
+    context "when session role is different than Mentee" do
+      it "redirects to login page" do
+        mentor_name = "not_user"
+        spec_post_and_redirect_to_login("/mentors/apply/#{mentor_name}", { "rack.session" => { role: "Admin" } })
+      end
+
+      it "redirects to login page" do
+        mentor_name = "not_user"
+        spec_post_and_redirect_to_login("/mentors/apply/#{mentor_name}", { "rack.session" => { role: "Mentor" } })
+      end
+    end
+
+    context "when session role is Mentee but mentor does not exist in the database" do
+      it "loads the mentors page and does not create any application" do
+        mentor_name = "not_user"
+        post "/mentors/apply/#{mentor_name}", {},
+        { "rack.session" => { logged_in: true, role: "Mentee", username: "mentee_name" } }
+        expect(last_response.status).to eq(200)
+        expect(last_response.body).to include("Available Mentors")
+      end
+    end
+
+    context "when mentor is in the database but params are not valid" do
+      it "loads the mentors page, shows errors and does not create any application" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor.mentee_count = 3
+        mentor.save_changes
+        post "/mentors/apply/#{mentor.username}", {"justification" => ""},
+          { "rack.session" => { logged_in: true, role: "Mentee", username: "mentee_name" } }
+        expect(last_response.status).to eq(200)
+        expect(last_response.body).to include("There was a problem with your application:")
+        expect(last_response.body).to include("justification is required")
+        expect(last_response.body).to include("This mentor is no longer available.")
+      end
+
+      it "shows applied and verified mentors data" do
+        mentor1 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor2 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        application = spec_new_default_application_with_mentor_and_mentee(mentor1, mentee)
+        post "/mentors/apply/#{mentor2.username}", {"justification" => ""},
+          { "rack.session" => { logged_in: true, role: "Mentee", username: mentee.username } }
+        expect(last_response.status).to eq(200)
+        expect(last_response.body).to include("M2")
+        expect(last_response.body).to include(mentor2.year_of_study)
+        expect(last_response.body).to include("You have already applied to this mentor.")
+      end
+    end
+
+    context "when mentor is in the database and params are valid" do
+      it "creates an application and it redirect to get path" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        post "/mentors/apply/#{mentor.username}", {"justification" => "justification"},
+          { "rack.session" => { logged_in: true, role: "Mentee", username: mentee.username } }
+        new_application = Application.where(mentor_username: mentor.username,
+                                            mentee_username: mentee.username).first
+        expect(last_response).to be_redirect
+        expect(last_response.location).to end_with("/mentee/dashboard")
+        expect(new_application.mentor_username).to eq(mentor.username)
+        expect(new_application.mentee_username).to eq(mentee.username)
+        expect(new_application.status).to eq("pending")
+      end
+    end
   end
 end
