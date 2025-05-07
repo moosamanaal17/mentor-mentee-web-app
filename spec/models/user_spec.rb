@@ -42,43 +42,104 @@ RSpec.describe User do
 
     context "when role and year_of_study do not match" do
       it "requires year of study if role is mentor" do
-        user = spec_new_deafult_user_with_year_and_role("", "Mentor")
-        expect(user.errors["year_of_study"]).to include("must be selected")
+        mentor = spec_new_default_user_with_year_and_role("", "Mentor")
+        expect(mentor.errors["year_of_study"]).to include("must be selected")
       end
 
       it "requires year of study if role is mentee" do
-        user = spec_new_deafult_user_with_year_and_role("", "Mentee")
-        expect(user.errors["year_of_study"]).to include("must be selected")
+        mentee = spec_new_default_user_with_year_and_role("", "Mentee")
+        expect(mentee.errors["year_of_study"]).to include("must be selected")
       end
 
       it "prevents a mentor from being in 1st year" do
-        user = spec_new_deafult_user_with_year_and_role("1st year", "Mentor")
-        expect(user.errors["role"]).to include("can't be a mentor in 1st year")
+        mentor = spec_new_default_user_with_year_and_role("1st year", "Mentor")
+        expect(mentor.errors["role"]).to include("can't be a mentor in 1st year")
       end
 
       it "prevents a mentee from being in any year other than 1st year" do
-        user = spec_new_deafult_user_with_year_and_role("2nd year", "Mentee")
-        expect(user.errors["role"]).to include("can only be a mentee in 1st year")
+        mentee = spec_new_default_user_with_year_and_role("2nd year", "Mentee")
+        expect(mentee.errors["role"]).to include("can only be a mentee in 1st year")
       end
 
       it "is a valid mentor" do
-        user = spec_new_deafult_user_with_year_and_role("3rd year", "Mentor")
-        expect(user.errors).to be_empty
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        expect(mentor.errors).to be_empty
       end
 
       it "is a valid mentee" do
-        user = spec_new_deafult_user_with_year_and_role("1st year", "Mentee")
-        expect(user.errors).to be_empty
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        expect(mentee.errors).to be_empty
       end
     end
 
     context "when a valid user is provided" do
       it "encrypts the user's private data" do
-        user = spec_new_default_user
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
 
-        expect(user.username).to eq("user")
-        expect(user.data_crypt).not_to eq("pass")
-        expect(user.errors).to be_empty
+        expect(mentee.username).to eq("mentee")
+        expect(mentee.data_crypt).not_to eq("pass")
+        expect(mentee.errors).to be_empty
+      end
+    end
+  end
+
+  describe "#increment_mentee_count" do
+    context "when a mentor was just created" do
+      it "increments mentee_count by 1 from the deafult value of 0" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor.increment_mentee_count
+        expect(mentor.mentee_count).to eq(1)
+      end
+    end
+
+    context "when a mentor already had mentees" do
+      it "increments mentee_count by 1" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor.mentee_count = 2
+        mentor.save_changes
+        mentor.increment_mentee_count
+        expect(mentor.mentee_count).to eq(3)
+      end
+    end
+  end
+
+  describe ".available_mentors" do
+    context "there are no available mentors" do
+      it "returns and empty array" do
+        expect(User.available_mentors).to be_empty
+      end
+
+      it "does not return user that are not mentors" do
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        expect(User.available_mentors).to be_empty
+      end
+
+      it "does not return unverified mentors" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor.verified = false
+        mentor.save_changes
+        expect(User.available_mentors).to be_empty
+      end
+
+      it "does not return mentors with more or equal than the max mentees" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor.mentee_count = 3
+        mentor.save_changes
+        expect(User.available_mentors).to be_empty
+      end
+    end
+
+    context "there are available mentors" do
+      it "returns a mentor" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        expect(User.available_mentors).to include(mentor)
+      end
+
+      it "returns multiple mentors" do
+        mentor1 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor2 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        expect(User.available_mentors).to include(mentor1)
+        expect(User.available_mentors).to include(mentor2)
       end
     end
   end
@@ -86,8 +147,8 @@ RSpec.describe User do
   describe "#login" do
     context "when an invalid username is provided" do
       it "returns nil" do
-        user = spec_new_default_user
-        invalid_user = user.login("password" => "wrongpass")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        invalid_user = mentee.login("password" => "wrongpass")
   
         expect(invalid_user).to be_nil
       end
@@ -95,12 +156,96 @@ RSpec.describe User do
 
     context "when a valid username and password is provided" do
       it "verifies login and decrypts data" do
-        user = spec_new_default_user
-        valid_user = user.login("password" => "pass")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        valid_user = mentee.login("password" => "pass")
 
-        expect(user.data_crypt).not_to eq("pass")
-        expect(valid_user.username).to eq("user")
-        expect(valid_user.email).to eq("a@gmail.com")
+        expect(mentee.data_crypt).not_to eq("pass")
+        expect(valid_user.username).to eq(mentee.username)
+        expect(valid_user.email).to eq(mentee.email)
+      end
+    end
+  end
+
+  describe "#verify" do
+    context "when the user is not verified" do
+      it "sets verified to true" do
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        mentee.verified = false
+        mentee.save_changes
+        mentee.verify
+        expect(mentee.verified).to be(true)
+      end
+    end
+
+    context "when the user is already verified" do
+      it "keeps verified as true" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor.verify
+        expect(mentor.verified).to be(true)
+      end
+    end
+  end
+  
+  describe "#create_admin" do
+    context "with empty params" do
+      it "fails if email is empty" do
+        admin = User.new
+        success = admin.create_admin("email" => "", "password" => "pass", "confirm_password" => "pass")
+        expect(success).to be false
+        expect(admin.errors["email"]).to include("cannot be empty")
+      end
+
+      it "fails if password is empty" do
+        admin = User.new
+        success = admin.create_admin("email" => "a@gmail.com", "password" => "", "confirm_password" => "pass")
+        expect(success).to be false
+        expect(admin.errors["password"]).to include("cannot be empty")
+      end
+    end
+
+    context "with invalid params" do
+      it "fails if email is invalid" do
+        admin = User.new
+        success = admin.create_admin("email" => "invalid_email", "password" => "pass",
+                                      "confirm_password" => "pass")
+        expect(success).to be false
+        expect(admin.errors["email"]).to include("not valid")
+      end
+
+      it "fails if passwords do not match" do
+        admin = User.new
+        success = admin.create_admin("email" => "a@gmail.com", "password" => "pass",
+                                      "confirm_password" => "not_pass")
+        expect(success).to be false
+        expect(admin.errors["password"]).to include("doesn't match")
+      end
+    end
+
+    context "with valid params" do
+      it "creates a verified admin" do
+        admin = User.new
+        success = admin.create_admin("email" => "admin@gmail.com", "password" => "pass",
+                                      "confirm_password" => "pass")
+
+        expect(success).to be true
+        expect(admin.username).to eq("admin")
+        expect(admin.email).to eq("admin@gmail.com")
+        expect(admin.role).to eq("Admin")
+        expect(admin.verified).to be true
+        expect(User.first(username: admin.username)).not_to be_nil
+      end
+
+      it "creates an admin with a unique username" do
+        admin1 = spec_new_default_user_with_year_and_role("", "Admin")
+        admin2 = User.new
+        success = admin2.create_admin("email" => "admin@gmail.com", "password" => "pass",
+                                      "confirm_password" => "pass")
+
+        expect(success).to be true
+        expect(admin2.username).not_to eq(admin1.username)
+        expect(admin1.username).to eq("admin")
+        expect(admin2.username).to eq("admin1")
+        expect(User.first(username: admin2.username)).not_to be_nil
       end
     end
   end

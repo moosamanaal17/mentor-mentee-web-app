@@ -71,7 +71,9 @@ class Application < Sequel::Model
     if new_status == "accepted"
       self.update(status: new_status)
       Match.create(mentor_username: self.mentor_username, mentee_username: self.mentee_username)
-      User.increment_mentee_count(self.mentor_username)
+      
+      mentor = User.where(username: self.mentor_username).first
+      mentor.increment_mentee_count if mentor
 
       # Remove all other applications from the same mentee
       Application.where(mentee_username: self.mentee_username)
