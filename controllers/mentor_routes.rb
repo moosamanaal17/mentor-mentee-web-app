@@ -25,7 +25,6 @@ post "/mentor/decline/:mentee_username" do
 
   application = Application.where(mentor_username: session[:username],
                                   mentee_username: params[:mentee_username]).first
-
   application.decline if application
   redirect "/mentor/applications"
 end
@@ -38,7 +37,14 @@ end
 
 get "/mentee/waiting-list" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
+
+  @mentor = User.where(username: session[:username]).first
+  @mentee_count = @mentor&.mentee_count.to_i
+  @max_capacity = @mentor&.mentee_capacity || Setting.get("default_mentee_capacity").to_i
+  @at_capacity = @mentee_count >= @max_capacity
+
   @waiting_list = Application.waiting_list
+
   erb :waiting_list
 end
 

@@ -117,7 +117,8 @@ class Application < Sequel::Model
       created_at: Time.now
     )
 
-    User.increment_mentee_count(mentor_username)
+    mentor = User.where(username: mentor_username).first
+    mentor.increment_mentee_count if mentor
 
     { success: true }
   end

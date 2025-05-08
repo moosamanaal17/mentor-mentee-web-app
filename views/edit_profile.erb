@@ -3,10 +3,15 @@
 
 <h1>Edit Profile</h1>
 
-<% if @error %>
-  <p style="color:red"><%= @error %></p>
-<% elsif @message %>
-  <p style="color:green"><%= @message %></p>
+<% if @error && @error.any? %>
+  <div class="errors">
+    <strong>Please fix the following:</strong>
+    <ul>
+      <% @error.full_messages.each do |error| %>
+        <li><%= error %></li>
+      <% end %>
+    </ul>
+  </div>
 <% end %>
 
 <form action="/profile/edit" method="post" enctype="multipart/form-data">

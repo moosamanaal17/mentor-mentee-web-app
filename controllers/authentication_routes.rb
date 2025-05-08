@@ -12,7 +12,6 @@ get "/" do
   end
 end
 
-
 get "/login" do
   redirect "/" if session[:logged_in] #if already logged in redirect to index
   erb :login
@@ -43,7 +42,6 @@ post "/login" do
   end
 
   erb :login #if login fails show the log in page
-
 end
 
 get "/logout" do

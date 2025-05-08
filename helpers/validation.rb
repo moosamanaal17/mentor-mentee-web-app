@@ -51,7 +51,9 @@ end
 module ValidationHelpers
 
   def self.mentor_available?(mentor)
-    max = mentor.mentee_capacity.to_i || Setting.get("default_mentee_capacity").to_i
+    max = mentor.mentee_capacity.to_i
+    max = Setting.get("default_mentee_capacity").to_i if max == 0
+    max = 3 if max == 0
     mentor.mentee_count.to_i < max
   end
 

@@ -60,7 +60,37 @@ RSpec.describe User do
         mentee = spec_new_default_user_with_year_and_role("2nd year", "Mentee")
         expect(mentee.errors["role"]).to include("can only be a mentee in 1st year")
       end
+    end
 
+<<<<<<< HEAD
+    context "when role is mentor and there is no settings establisehd" do
+      it "sets the mentee capacity to 3" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        expect(mentor.mentee_capacity). to eq(3)
+=======
+      it "is a valid mentor" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        expect(mentor.errors).to be_empty
+>>>>>>> origin/master
+      end
+    end
+
+<<<<<<< HEAD
+    context "when role is mentor and there are settings establisehd" do
+      it "sets the mentee capacity to the settings default capacity" do
+        Setting.set("default_mentee_capacity", 6)
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        expect(mentor.mentee_capacity). to eq(6)
+=======
+      it "is a valid mentee" do
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        expect(mentee.errors).to be_empty
+>>>>>>> origin/master
+      end
+    end
+
+    context "when a valid user is provided" do
+<<<<<<< HEAD
       it "is a valid mentor" do
         mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
         expect(mentor.errors).to be_empty
@@ -70,12 +100,15 @@ RSpec.describe User do
         mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
         expect(mentee.errors).to be_empty
       end
-    end
 
-    context "when a valid user is provided" do
       it "encrypts the user's private data" do
         mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
 
+=======
+      it "encrypts the user's private data" do
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+
+>>>>>>> origin/master
         expect(mentee.username).to eq("mentee")
         expect(mentee.data_crypt).not_to eq("pass")
         expect(mentee.errors).to be_empty
@@ -246,6 +279,109 @@ RSpec.describe User do
         expect(admin1.username).to eq("admin")
         expect(admin2.username).to eq("admin1")
         expect(User.first(username: admin2.username)).not_to be_nil
+<<<<<<< HEAD
+      end
+    end
+  end
+
+  describe "#update_profile" do
+    context "with invalid file type on filename" do
+      it "return false and a filename error" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        success = mentor.update_profile("profile_pic" => { filename: "invalid_file.txt" })
+        expect(success).to be false
+        expect(mentor.errors["filename"]).to include("is an invalid file type")
+      end
+    end
+
+    context "when profile excess file size" do
+      it "return false and a tempfile error" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        tempfile = Tempfile.new(["test", ".jpg"])
+        tempfile.write("A" * (6 * 1024 * 1024))
+        tempfile.rewind
+        success = mentor.update_profile("profile_pic" => { tempfile: tempfile, filename: "profile.jpg" })
+
+        expect(success).to be false
+        expect(mentor.errors["tempfile"]).to include("file size too large (max 5MB)")
+        tempfile.close
+        tempfile.unlink
+      end
+    end
+
+    context "when profile picture params are valid" do
+      it "saves the picture's name on the user's db" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        tempfile = Tempfile.new(["test", ".jpg"])
+        tempfile.write("A" * (1024 * 1024))
+        tempfile.rewind
+        success = mentor.update_profile("profile_pic" => { tempfile: tempfile, filename: "profile.jpg" })
+
+        expect(success).to be false
+        expect(mentor.profile_pic).to eq("/profile_pics/#{mentor.username}_profile.jpg")
+        tempfile.close
+        tempfile.unlink
+      end
+    end
+
+    context "when mentor and profile picture params are valid" do
+      it "returns false and saves the picture's name on the user's db" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        tempfile = Tempfile.new(["test", ".jpg"])
+        tempfile.write("A" * (1024 * 1024))
+        tempfile.rewind
+        success = mentor.update_profile("profile_pic" => { tempfile: tempfile, filename: "profile.jpg" })
+
+        expect(success).to be false
+        expect(mentor.profile_pic).to eq("/profile_pics/#{mentor.username}_profile.jpg")
+        tempfile.close
+        tempfile.unlink
+      end
+    end
+
+    context "when mentee and profile picture params are valid" do
+      it "returns true and saves the picture's name on the user's db" do
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        tempfile = Tempfile.new(["test", ".jpg"])
+        tempfile.write("A" * (1024 * 1024))
+        tempfile.rewind
+        success = mentee.update_profile("profile_pic" => { tempfile: tempfile, filename: "profile.jpg" })
+
+        expect(success).to be true
+        expect(mentee.profile_pic).to eq("/profile_pics/#{mentee.username}_profile.jpg")
+        tempfile.close
+        tempfile.unlink
+      end
+    end
+
+    context "when mentor and mentee capacity param is less than 1" do
+      it "returns false and adds a mentee_capacity error" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        success = mentor.update_profile("mentee_capacity" => "0")
+        expect(success).to be false
+        expect(mentor.errors["mentee_capacity"]).to include("must be a positive number")
+        expect(mentor.mentee_capacity).to eq(3)
+      end
+    end
+
+    context "when mentor and mentee capacity param is valid" do
+      it "returns true and saves mentor's mentee_capacity" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        success = mentor.update_profile("mentee_capacity" => "8")
+        expect(success).to be true
+        expect(mentor.mentee_capacity).to eq(8)
+      end
+    end
+
+    context "users change background or goals" do
+      it "saves changes" do
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        success = mentee.update_profile("background" => "background", "goals" => "goals")
+        expect(success).to be true
+        expect(mentee.background).to include("background")
+        expect(mentee.goals).to include("goals")
+=======
+>>>>>>> origin/master
       end
     end
   end

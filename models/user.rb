@@ -31,7 +31,7 @@ class User < Sequel::Model
     end
 
     if role == "Mentor"
-      self.mentee_capacity = Setting.get("default_mentee_capacity")
+      self.mentee_capacity = Setting.get("default_mentee_capacity") || 3
     end
 
     return false unless errors.empty?
@@ -61,7 +61,11 @@ class User < Sequel::Model
   def increment_mentee_count
     self.mentee_count = mentee_count.to_i + 1
     save_changes
+<<<<<<< HEAD
+  end
+=======
   end 
+>>>>>>> origin/master
 
   def self.available_mentors(max_mentees = 3)
     mentors = User.where(role: "Mentor", verified: true).all
@@ -123,6 +127,35 @@ class User < Sequel::Model
   end
 
   def update_profile(params)
+<<<<<<< HEAD
+    
+    if params["profile_pic"]
+      tempfile = params["profile_pic"][:tempfile]
+      filename = params["profile_pic"][:filename].to_s.encode("UTF-8", invalid: :replace, undef: :replace, replace: "?")
+  
+      errors.add("filename", "is an invalid file type") unless filename.match?(/\.(png|jpe?g)\z/i)
+      errors.add("tempfile", "file size too large (max 5MB)") if tempfile && tempfile.size > 5 * 1024 * 1024
+  
+      return false unless errors.empty?
+  
+      path = "public/profile_pics/#{self.username}_#{filename}"
+      FileUtils.copy(tempfile.path, path)
+      self.profile_pic = "/profile_pics/#{self.username}_#{filename}"
+    end
+  
+    if self.role == "Mentor"
+      capacity = params.fetch("mentee_capacity", "").to_i
+      if capacity <= 0
+        errors.add("mentee_capacity", "must be a positive number")
+        return false
+      end
+      self.mentee_capacity = capacity
+    end
+  
+    self.background = params.fetch("background", "")
+    self.goals = params.fetch("goals", "")
+    self.save_changes
+=======
     if params[:profile_pic]
       tempfile = params[:profile_pic][:tempfile]
       filename = params[:profile_pic][:filename]
@@ -149,6 +182,7 @@ class User < Sequel::Model
     self.background = params[:background]
     self.goals = params[:goals]
     self.save
+>>>>>>> origin/master
     true
   end
 end

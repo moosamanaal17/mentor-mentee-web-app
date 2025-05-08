@@ -97,6 +97,16 @@ RSpec.describe Application do
         application.save_changes
         expect(Application.waiting_list).to be_empty
       end
+
+      it "does not include pending applications with mentor_username 'none'" do
+        application = Application.new
+        application.status = "pending"
+        application.created_at = Time.now - 8 * 24 * 60 * 60
+        application.mentor_username = "none"
+        application.save_changes
+      
+        expect(Application.waiting_list).not_to include(application)
+      end      
     end
 
     context "when there are applications in the waiting list" do
@@ -111,6 +121,7 @@ RSpec.describe Application do
         application = Application.new
         application.status = "pending"
         application.created_at = Time.now - 8 * 24 * 60 * 60
+        application.mentor_username = "mentor1"
         application.save_changes
         expect(Application.waiting_list).to include(application)
       end

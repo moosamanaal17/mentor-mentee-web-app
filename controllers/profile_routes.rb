@@ -1,4 +1,3 @@
-
 get "/profile" do
   redirect "/login" unless session[:logged_in]
   @user = User.where(username: session[:username]).first

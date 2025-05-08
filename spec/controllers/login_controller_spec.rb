@@ -4,7 +4,7 @@ RSpec.describe "login controller" do
       it "is in the correct route" do
         get "/login"
         expect(last_response.status).to eq(200)
-        expect(last_response.body).to include("Log in")
+        expect(last_response.body).to include("Welcome!")
       end
     end
 
