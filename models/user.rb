@@ -61,7 +61,11 @@ class User < Sequel::Model
   def increment_mentee_count
     self.mentee_count = mentee_count.to_i + 1
     save_changes
+<<<<<<< HEAD
   end
+=======
+  end 
+>>>>>>> origin/master
 
   def self.available_mentors(max_mentees = 3)
     mentors = User.where(role: "Mentor", verified: true).all
@@ -123,6 +127,7 @@ class User < Sequel::Model
   end
 
   def update_profile(params)
+<<<<<<< HEAD
     
     if params["profile_pic"]
       tempfile = params["profile_pic"][:tempfile]
@@ -150,6 +155,34 @@ class User < Sequel::Model
     self.background = params.fetch("background", "")
     self.goals = params.fetch("goals", "")
     self.save_changes
+=======
+    if params[:profile_pic]
+      tempfile = params[:profile_pic][:tempfile]
+      filename = params[:profile_pic][:filename]
+
+      errors.add("filename", "is an invalid file type") unless filename.match?(/\.(png|jpe?g)\z/i)
+      errors.add("tempfile", "file size too large (max 5MB)") if tempfile.size > 5 * 1024 * 1024 
+
+      return false unless errors.empty?
+
+      path = "public/uploads/#{@user.username}_#{filename}"
+      FileUtils.copy(tempfile.path, path)
+      self.profile_pic = "/uploads/#{self.username}_#{filename}"
+    end
+
+    if self.role == "Mentor" && params[:mentee_capacity]
+      capacity = params[:mentee_capacity].to_i
+      if capacity > 0
+        self.mentee_capacity = capacity
+      else
+        return { success: false, error: "Invalid Mentee Capacity" }
+      end
+    end
+    
+    self.background = params[:background]
+    self.goals = params[:goals]
+    self.save
+>>>>>>> origin/master
     true
   end
 end
