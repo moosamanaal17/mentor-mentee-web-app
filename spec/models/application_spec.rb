@@ -43,12 +43,11 @@ RSpec.describe Application do
 
     context "no available mentors" do
       it "includes mentor error" do
-        user = spec_new_default_user
-        user.verified = true
-        user.mentee_count = 3
-        user.save_changes
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor.mentee_count = 3
+        mentor.save_changes
         application = Application.new
-        application.submit("justification" => "valid", "mentor_username" => "user", "mentee_username" => "mentee")
+        application.submit("justification" => "valid", "mentor_username" => mentor.username, "mentee_username" => "mentee")
         expect(application.errors["mentor"]).to include("This mentor is no longer available.")
       end
 
@@ -66,15 +65,13 @@ RSpec.describe Application do
 
     context "available mentors and valid params" do
       it "returns true and saves application with a pending status" do
-        user = spec_new_default_user
-        user.verified = true
-        user.save_changes
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
         application = Application.new
-        result = application.submit("justification" => "valid", "mentor_username" => "user1", "mentee_username" => "user2")
+        result = application.submit("justification" => "valid", "mentor_username" => mentor.username, "mentee_username" => "mentee")
         expect(result).to be true
         expect(application.justification).to include("valid")
-        expect(application.mentor_username).to include("user1")
-        expect(application.mentee_username).to include("user2")
+        expect(application.mentor_username).to include(mentor.username)
+        expect(application.mentee_username).to include("mentee")
         expect(application.status).to include("pending")
       end
     end
@@ -100,6 +97,16 @@ RSpec.describe Application do
         application.save_changes
         expect(Application.waiting_list).to be_empty
       end
+
+      it "does not include pending applications with mentor_username 'none'" do
+        application = Application.new
+        application.status = "pending"
+        application.created_at = Time.now - 8 * 24 * 60 * 60
+        application.mentor_username = "none"
+        application.save_changes
+      
+        expect(Application.waiting_list).not_to include(application)
+      end      
     end
 
     context "when there are applications in the waiting list" do
@@ -114,6 +121,7 @@ RSpec.describe Application do
         application = Application.new
         application.status = "pending"
         application.created_at = Time.now - 8 * 24 * 60 * 60
+        application.mentor_username = "mentor1"
         application.save_changes
         expect(Application.waiting_list).to include(application)
       end
@@ -123,7 +131,7 @@ RSpec.describe Application do
   describe ".unavailable_notifications" do
     context "when there are no applications for the mentee provided" do
       it "returns an empty array" do
-        mentee = spec_new_default_mentee
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
         unavailable_mentors = Application.unavailable_notifications(mentee.username)
         expect(unavailable_mentors).to be_empty
       end
@@ -131,13 +139,9 @@ RSpec.describe Application do
 
     context "when the mentee application is still valid, mentor has less than 3 assigned mentees" do
       it "returns an empty array" do
-        mentee = spec_new_default_mentee
-        mentor = spec_new_default_user
-        application = Application.new
-        application.mentee_username = mentee.username
-        application.mentor_username = mentor.username
-        application.status = "pending"
-        application.save_changes
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        application = spec_new_default_application_with_mentor_and_mentee(mentor, mentee)
     
         unavailable_mentors = Application.unavailable_notifications(mentee.username)
         expect(unavailable_mentors).to be_empty
@@ -146,39 +150,29 @@ RSpec.describe Application do
 
     context "when the mentee application is not valid anymore, mentor's assigned mentees limit reached" do
       it "returns a mentor username in an array" do
-        mentee = spec_new_default_mentee
-        mentor = spec_new_default_user
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        application = spec_new_default_application_with_mentor_and_mentee(mentor, mentee)
         mentor.mentee_count = 3
         mentor.save_changes
-        application = Application.new
-        application.mentee_username = mentee.username
-        application.mentor_username = mentor.username
-        application.status = "pending"
-        application.save_changes
     
         unavailable_mentors = Application.unavailable_notifications(mentee.username)
         expect(unavailable_mentors).to include(mentor.username)
       end
 
       it "returns an array of mentor usernames" do
-        mentee = spec_new_default_mentee
-        mentor1 = spec_new_default_user
+        mentor1 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor2 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+
+        application1 = spec_new_default_application_with_mentor_and_mentee(mentor1, mentee)
+        application2 = spec_new_default_application_with_mentor_and_mentee(mentor2, mentee)
+                          
         mentor1.mentee_count = 3
         mentor1.save_changes
-        application1 = Application.new
-        application1.mentee_username = mentee.username
-        application1.mentor_username = mentor1.username
-        application1.status = "pending"
-        application1.save_changes
-        mentor2 = spec_new_default_mentor
         mentor2.mentee_count = 3
         mentor2.save_changes
-        application2 = Application.new
-        application2.mentee_username = mentee.username
-        application2.mentor_username = mentor2.username
-        application2.status = "pending"
-        application2.save_changes
-    
+
         unavailable_mentors = Application.unavailable_notifications(mentee.username)
         expect(unavailable_mentors).to include(mentor1.username)
         expect(unavailable_mentors).to include(mentor2.username)
@@ -189,13 +183,9 @@ RSpec.describe Application do
   describe "#update_status" do
     context "when a match for the mentee already exists" do
       it "does not update the application and does not create a new match" do
-        mentee = spec_new_default_mentee
-        mentor = spec_new_default_user
-  
-        application = Application.new
-        application.mentee_username = mentee.username
-        application.mentor_username = mentor.username
-        application.save_changes
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        application = spec_new_default_application_with_mentor_and_mentee(mentor, mentee)
 
         match = Match.new
         match.mentee_username = mentee.username
@@ -212,13 +202,9 @@ RSpec.describe Application do
 
     context "when the application is accepted" do
       it "updates the application status, creates a match and incrementes mentors mentee count" do
-        mentee = spec_new_default_mentee
-        mentor = spec_new_default_user
-    
-        application = Application.new
-        application.mentee_username = mentee.username
-        application.mentor_username = mentor.username
-        application.save_changes
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        application = spec_new_default_application_with_mentor_and_mentee(mentor, mentee)
     
         application.update_status("accepted")
     
@@ -228,19 +214,12 @@ RSpec.describe Application do
       end
 
       it "deletes all other mentee applications except for the accepted mentor" do
-        mentee = spec_new_default_mentee
-        mentor1 = spec_new_default_mentor
-        mentor2 = spec_new_default_user
+        mentor1 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentor2 = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
     
-        application1 = Application.new
-        application1.mentee_username = mentee.username
-        application1.mentor_username = mentor1.username
-        application1.save_changes
-
-        application2 = Application.new
-        application2.mentee_username = mentee.username
-        application2.mentor_username = mentor2.username
-        application2.save_changes
+        application1 = spec_new_default_application_with_mentor_and_mentee(mentor1, mentee)
+        application2 = spec_new_default_application_with_mentor_and_mentee(mentor2, mentee)
     
         application1.update_status("accepted")
     
@@ -252,14 +231,9 @@ RSpec.describe Application do
 
     context "when the application is declined" do
       it "updates the application status to decline" do
-        mentee = spec_new_default_mentee
-        mentor = spec_new_default_user
-    
-        application = Application.new
-        application.mentee_username = mentee.username
-        application.mentor_username = mentor.username
-        application.save_changes
-    
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        application = spec_new_default_application_with_mentor_and_mentee(mentor, mentee)
         application.update_status("declined")
     
         expect(application.status).to eq("declined")
@@ -271,14 +245,9 @@ RSpec.describe Application do
   describe "#accept" do
     context "when there is no match for the same mentee in the application" do
       it "updates the status to accepted and creates a match" do
-        mentee = spec_new_default_mentee
-        mentor = spec_new_default_user
-
-        application = Application.new
-        application.mentee_username = mentee.username
-        application.mentor_username = mentor.username
-        application.save_changes
-
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        application = spec_new_default_application_with_mentor_and_mentee(mentor, mentee)
         application.accept
 
         expect(application.status).to eq("accepted")
@@ -291,14 +260,9 @@ RSpec.describe Application do
   describe "#decline" do
     context "when there is no match for the same mentee in the application" do
       it "updates the status to declined" do
-        mentee = spec_new_default_mentee
-        mentor = spec_new_default_user
-
-        application = Application.new
-        application.mentee_username = mentee.username
-        application.mentor_username = mentor.username
-        application.save_changes
-
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        application = spec_new_default_application_with_mentor_and_mentee(mentor, mentee)
         application.decline
 
         expect(application.status).to eq("declined")

@@ -8,10 +8,9 @@ get "/" do
   when "Mentee"
     redirect "/mentee/dashboard"
   else
-    erb :index
+    redirect "/logout"
   end
 end
-
 
 get "/login" do
   redirect "/" if session[:logged_in] #if already logged in redirect to index
@@ -20,7 +19,7 @@ end
 
 post "/login" do
   @error = "Username/Password combination incorrect"
-  user = User.find_by_username(params.fetch("username", "").strip)
+  user = User.where(username: params.fetch("username", "").strip).first
 
   if user && user.login(params)
     if user.verified 
@@ -43,7 +42,6 @@ post "/login" do
   end
 
   erb :login #if login fails show the log in page
-
 end
 
 get "/logout" do
@@ -57,15 +55,11 @@ get "/signup" do
   erb :signup
 end
 
-
 post "/signup" do
   @error = "Please correct the information below"
   @user = User.new
 
-  if params["terms"] != "on"
-    @user.errors.add("terms", "must be accepted")
-    return erb :signup
-  end
+  @user.errors.add("terms", "must be accepted") if params["terms"] != "on"
 
   if @user.signup(params)
     @user.role = params["role"]

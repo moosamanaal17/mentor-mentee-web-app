@@ -37,60 +37,46 @@ def spec_post_login_with_username_and_password(username, password)
   post "/login", "username" => username, "password" => password
 end
 
-def spec_verify_user(user)
-  user.verified = true
-  user.save_changes
-end
-
 def spec_param_empty(param_type)
   user = User.new
   user.signup(param_type => "")
   expect(user.errors[param_type]).to include("cannot be empty")
+  false
 end
 
-def spec_new_default_user
+def spec_new_default_user_with_year_and_role(year, role)
+  username = role.downcase
+  email = "#{role.downcase}@gmail.com"
+  counter = 1
+
+  while User.where(username: username).any?
+    username = "#{role.downcase}#{counter}"
+    counter += 1
+  end
+
   user = User.new
-  user.signup(
-    "username" => "user", "email" => "a@gmail.com", "password" => "pass",
-    "confirm_password" => "pass", "year_of_study" => "2nd year", "role" => "Mentor"
-  )
-  user.save_changes
+  valid = user.signup("username" => username, "email" => email, "password" => "pass",
+                      "confirm_password" => "pass", "year_of_study" => year, "role" => role)
+  user.verified = true
+  user.save_changes if valid
+  
   user
 end
 
-def spec_new_default_mentee
-  user = User.new
-  user.signup(
-    "username" => "mentee", "email" => "a@gmail.com", "password" => "pass",
-    "confirm_password" => "pass", "year_of_study" => "1st year", "role" => "Mentee"
-  )
-  user.save_changes
-  user
-end
-
-def spec_new_default_mentor
-  user = User.new
-  user.signup(
-    "username" => "mentor", "email" => "a@gmail.com", "password" => "pass",
-    "confirm_password" => "pass", "year_of_study" => "2nd year", "role" => "Mentor"
-  )
-  user.save_changes
-  user
-end
-
-def spec_new_deafult_user_with_year_and_role(year, role)
-  user = User.new
-  user.signup(
-    "username" => "user", "email" => "a@gmail.com", "password" => "pass",
-    "confirm_password" => "pass", "year_of_study" => year, "role" => role
-  )
-  user
+def spec_new_default_application_with_mentor_and_mentee(mentor, mentee)
+  application = Application.new
+  application.submit("justification" => "justification", "mentor_username" => mentor.username,
+                      "mentee_username" => mentee.username)
+  application
 end
 
 def spec_before
   User.dataset.delete
   Application.dataset.delete
   Match.dataset.delete
+  Report.dataset.delete
+  Withdrawal.dataset.delete
+  Setting.dataset.delete
 end
 
 def add_user_to_db(username, email, password, confirm_password, year_of_study, role)

@@ -59,7 +59,13 @@
             <option value="3rd year">3rd year</option>
             <option value="4th year">4th year</option>
           </select>
-        </p>  
+        </p> 
+
+        <% if @user.errors.include?("year_of_study") %>
+          <% @user.errors["year_of_study"].each do |error| %>
+            <p style="color:red">Year of study <%= error %></p>
+          <% end %>
+        <% end %> 
 
         <p>Role: <br />
           <input type="radio" id="mentor" name="role" value="Mentor" <%= 'checked' if @user.role == 'Mentor' %> />

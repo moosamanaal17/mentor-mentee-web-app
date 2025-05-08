@@ -1,4 +1,5 @@
 class Setting < Sequel::Model(:default_settings)
+  unrestrict_primary_key 
   
   def self.get(key)
     setting = self.where(key: key).first

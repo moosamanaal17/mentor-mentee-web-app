@@ -31,7 +31,7 @@ class User < Sequel::Model
     end
 
     if role == "Mentor"
-      self.mentee_capacity = Setting.get("default_mentee_capacity")
+      self.mentee_capacity = Setting.get("default_mentee_capacity") || 3
     end
 
     return false unless errors.empty?
@@ -58,27 +58,16 @@ class User < Sequel::Model
     true
   end
 
-  def self.increment_mentee_count(username)
-    mentor = User.where(username: username).first
-    return unless mentor
-
-    mentor[:mentee_count] ||= 0
-    mentor[:mentee_count] += 1
-    mentor.save_changes
-  end 
+  def increment_mentee_count
+    self.mentee_count = mentee_count.to_i + 1
+    save_changes
+  end
 
   def self.available_mentors(max_mentees = 3)
     mentors = User.where(role: "Mentor", verified: true).all
     mentors.select { |m| ValidationHelpers.mentor_available?(m) }
   end
 
-  def self.available_mentors_excluding_applied(mentee_username)
-    applied_usernames = Application.where(mentee_username: mentee_username).map(:mentor_username)
-    User.where(role: "Mentor", verified: true)
-        .exclude(username: mentee_username)
-        .exclude(username: applied_usernames)
-  end
-  
   def login(params)
     password = params.fetch("password", "").strip
 
@@ -99,16 +88,20 @@ class User < Sequel::Model
     end
   end
 
-  def self.find_by_username(username)
-    where(username: username).first
+  def verify
+    self.verified = true
+    save_changes
   end
 
-  def self.verify(username)
-    user = find_by_username(username)
-    user.update(verified: true) if user
-  end
+  def create_admin(params)
+    email = params.fetch("email", "").strip
+    if email.empty?
+      errors.add("email", "cannot be empty")
+      return false
+    end
+    password = params.fetch("password", "").strip
+    confirm_password = params.fetch("confirm_password", "").strip
 
-  def self.create_admin(email, password)
     base_username = email.split("@").first.gsub(/[^a-zA-Z0-9]/, "_")
     username = base_username
     counter = 1
@@ -117,51 +110,46 @@ class User < Sequel::Model
       counter += 1
     end
 
-    new_admin = User.new
-    new_admin_params = {
-      "username" => username,
-      "email" => email,
-      "password" => password,
-      "confirm_password" => password,
-      "role" => "Admin",
-      "year_of_study" => ""
-    }
+    result = self.signup("username" => username, "email" => email, "password" => password,
+                          "confirm_password" => confirm_password, "year_of_study" => "", "role" => "Admin")
 
-    if new_admin.signup(new_admin_params)
-      new_admin.verified = true
-      new_admin.save
-      return { success: true, username: username }
+    if result
+      self.verified = true
+      self.save
+      return true
     else
-      return { success: false }
+      return false
     end
   end
 
   def update_profile(params)
-    if params[:profile_pic]
-      tempfile = params[:profile_pic][:tempfile]
-      filename = params[:profile_pic][:filename]
-  
-      if filename.match?(/\.(png|jpe?g)\z/i) && tempfile.size <= 5 * 1024 * 1024 
-        path = "public/uploads/#{@user.username}_#{filename}"
-        FileUtils.copy(tempfile.path, path)
-        self.profile_pic = "/uploads/#{self.username}_#{filename}"
-      else
-        return { success: false, error: "Invalid file type or file size too large (max 5MB)" }
-      end
-    end
-
-    if self.role == "Mentor" && params[:mentee_capacity]
-      capacity = params[:mentee_capacity].to_i
-      if capacity > 0
-        self.mentee_capacity = capacity
-      else
-        return { success: false, error: "Invalid Mentee Capacity" }
-      end
-    end
     
-    self.background = params[:background]
-    self.goals = params[:goals]
-    self.save
-    { success: true}
+    if params["profile_pic"]
+      tempfile = params["profile_pic"][:tempfile]
+      filename = params["profile_pic"][:filename].to_s.encode("UTF-8", invalid: :replace, undef: :replace, replace: "?")
+  
+      errors.add("filename", "is an invalid file type") unless filename.match?(/\.(png|jpe?g)\z/i)
+      errors.add("tempfile", "file size too large (max 5MB)") if tempfile && tempfile.size > 5 * 1024 * 1024
+  
+      return false unless errors.empty?
+  
+      path = "public/profile_pics/#{self.username}_#{filename}"
+      FileUtils.copy(tempfile.path, path)
+      self.profile_pic = "/profile_pics/#{self.username}_#{filename}"
+    end
+  
+    if self.role == "Mentor"
+      capacity = params.fetch("mentee_capacity", "").to_i
+      if capacity <= 0
+        errors.add("mentee_capacity", "must be a positive number")
+        return false
+      end
+      self.mentee_capacity = capacity
+    end
+  
+    self.background = params.fetch("background", "")
+    self.goals = params.fetch("goals", "")
+    self.save_changes
+    true
   end
 end
