@@ -62,35 +62,22 @@ RSpec.describe User do
       end
     end
 
-<<<<<<< HEAD
     context "when role is mentor and there is no settings establisehd" do
       it "sets the mentee capacity to 3" do
         mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
         expect(mentor.mentee_capacity). to eq(3)
-=======
-      it "is a valid mentor" do
-        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
-        expect(mentor.errors).to be_empty
->>>>>>> origin/master
       end
     end
 
-<<<<<<< HEAD
     context "when role is mentor and there are settings establisehd" do
       it "sets the mentee capacity to the settings default capacity" do
         Setting.set("default_mentee_capacity", 6)
         mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
         expect(mentor.mentee_capacity). to eq(6)
-=======
-      it "is a valid mentee" do
-        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
-        expect(mentee.errors).to be_empty
->>>>>>> origin/master
       end
     end
 
     context "when a valid user is provided" do
-<<<<<<< HEAD
       it "is a valid mentor" do
         mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
         expect(mentor.errors).to be_empty
@@ -104,11 +91,6 @@ RSpec.describe User do
       it "encrypts the user's private data" do
         mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
 
-=======
-      it "encrypts the user's private data" do
-        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
-
->>>>>>> origin/master
         expect(mentee.username).to eq("mentee")
         expect(mentee.data_crypt).not_to eq("pass")
         expect(mentee.errors).to be_empty
@@ -279,7 +261,6 @@ RSpec.describe User do
         expect(admin1.username).to eq("admin")
         expect(admin2.username).to eq("admin1")
         expect(User.first(username: admin2.username)).not_to be_nil
-<<<<<<< HEAD
       end
     end
   end
@@ -380,8 +361,6 @@ RSpec.describe User do
         expect(success).to be true
         expect(mentee.background).to include("background")
         expect(mentee.goals).to include("goals")
-=======
->>>>>>> origin/master
       end
     end
   end
