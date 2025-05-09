@@ -66,10 +66,11 @@ class Application < Sequel::Model
   end
 
   def update_status(new_status)
-    return if Match.where(mentee_username: self.mentee_username).first
+    return false if Match.where(mentee_username: self.mentee_username).first
 
     if new_status == "accepted"
-      self.update(status: new_status)
+      self.status = new_status    
+      self.save_changes
       Match.create(mentor_username: self.mentor_username, mentee_username: self.mentee_username)
       
       mentor = User.where(username: self.mentor_username).first
@@ -79,8 +80,11 @@ class Application < Sequel::Model
       Application.where(mentee_username: self.mentee_username)
                  .exclude(mentor_username: self.mentor_username).delete
     elsif new_status == "declined"
-      self.update(status: new_status)
+      self.status = new_status
+      self.save_changes
     end
+    
+    true
   end
 
   def accept
@@ -91,37 +95,22 @@ class Application < Sequel::Model
     update_status("declined")
   end
 
-  def self.accept_from_waiting_list(mentor_username, mentee_username)
-    return { success: false, error: "Mentor username missing" } if mentor_username.nil?
-    return { success: false, error: "Mentee username missing" } if mentee_username.nil?
-
-    mentor = User.where(username: mentor_username).first
-    return { success: false, error: "Mentor not found" } unless mentor
+  def accept_from_waiting_list
+    mentor = User.where(username: self.mentor_username).first
+    errors.add("mentor", "not found") unless mentor
+    return false unless errors.empty?
 
     if mentor.mentee_count && !ValidationHelpers.mentor_available?(mentor)
-      return { success: false, error: "Mentor has reached full capacity" }
+      errors.add("mentor", "has reached full capacity")
     end
+    return false unless errors.empty?
 
-    existing_match = Match.where(mentee_username: mentee_username).first
-    return { success: false, error: "Mnetee is already matched" } if existing_match
+    errors.add("mentee", "already matched") unless self.accept
 
-    application = where(mentee_username: mentee_username).where { (status =~ "pending") | (status=~ "waiting") }.first
-
-    return {success: false, error:"No valid applications found" } unless application
-
-    application.update(status: "accepted", mentor_username: mentor_username)
-
-    Match.create(
-      mentor_username: mentor_username,
-      mentee_username: mentee_username,
-      created_at: Time.now
-    )
-
-    mentor = User.where(username: mentor_username).first
-    mentor.increment_mentee_count if mentor
-
-    { success: true }
+    return false unless errors.empty?
+    true
   end
+  
 end
 
 

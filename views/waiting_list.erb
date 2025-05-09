@@ -24,7 +24,7 @@
         <% if @at_capacity %>
           <p>You have reached your mentee capacity.</p>
         <% else %>
-          <form method="post" action="/mentor/waiting_list/accept/<%= mentee.username %>">
+          <form method="post" action="/mentor/waiting-list/accept/<%= mentee.username %>">
             <input type="submit" value="Accept Mentee" />
           </form>
         <% end %>  

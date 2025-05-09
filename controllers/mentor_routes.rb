@@ -7,7 +7,8 @@ end
 get "/mentor/applications" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
   @applications = Application.where(mentor_username: session[:username], status: "pending")
-  @capacity_reached = (User.where(username: session[:username]).first.mentee_count || 0) >= 3
+  mentor = User.where(username: session[:username]).first
+  @capacity_reached = (mentor.mentee_count || 0) >= (mentor.mentee_capacity || 3)
   erb :mentor_applications
 end
 
@@ -35,6 +36,7 @@ post "/mentor/report/:mentee_username" do
   redirect "/mentor/applications"
 end
 
+##mentee == mentor??
 get "/mentee/waiting-list" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
 
@@ -48,18 +50,21 @@ get "/mentee/waiting-list" do
   erb :waiting_list
 end
 
-post "/mentor/waiting_list/accept/:mentee_username" do 
+post "/mentor/waiting-list/accept/:mentee_username" do 
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
 
-  result = Application.accept_from_waiting_list(session[:username], params[:mentee_username])
+  application = Application.where(mentor_username: session[:username], mentee_username: params[:mentee_username]).first
 
-  if result[:success]
-    redirect "/mentee/waiting_list"
+  if application.nil?
+    @error = "Application not found."
+  elsif !application.accept_from_waiting_list
+    @error = application.errors.full_messages.first
   else
-    @error = result[:error]
-    @waiting_list = Application.waiting_list
-    erb :waiting_list
+    redirect "/mentee/waiting-list"
   end
+  
+  @waiting_list = Application.waiting_list
+  erb :waiting_list
 end
 
 #view assigned mentor (for mentor)

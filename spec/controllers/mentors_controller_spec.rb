@@ -23,6 +23,17 @@ RSpec.describe "mentors controllers" do
       end
     end
 
+    context "when mente has already been matched" do
+      it "redirects to mentee dashboard and sets session block block_browsing" do
+        match = Match.create(mentor_username: "mentor", mentee_username: "mentee", created_at: Time.now)
+        get "/mentors", {}, { "rack.session" => { logged_in: true, role: "Mentee", username: match.mentee_username } }
+
+        expect(last_request.session[:block_browsing]).to eq("You are already matched with a mentor. You cannot apply to more mentors.")
+        expect(last_response).to be_redirect
+        expect(last_response.location).to end_with("/mentee/dashboard")
+      end
+    end
+
     context "when logged in as Mentee with no available mentors" do
       it "shows a no available mentors message" do
         spec_get_path_with_sessions_successful("/mentors", { "rack.session" => { logged_in: true, role: "Mentee" } })
