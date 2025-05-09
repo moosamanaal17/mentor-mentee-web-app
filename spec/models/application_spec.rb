@@ -270,4 +270,66 @@ RSpec.describe Application do
       end
     end
   end
+
+  describe "#accept_from_waiting_list" do
+    context "when mentor user is not on db anymore" do
+      it "returns false and a mentor error" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        application = spec_new_default_application_with_mentor_and_mentee(mentor, mentee)
+        mentor.delete
+        success = application.accept_from_waiting_list
+
+        expect(success).to be false
+        expect(application.errors["mentor"]).to include("not found")
+      end
+    end
+
+    context "when mentor's mentee capacity is full" do
+      it "returns false and a mentor error" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        application = spec_new_default_application_with_mentor_and_mentee(mentor, mentee)
+        mentor.mentee_count = mentor.mentee_capacity
+        mentor.save_changes
+        success = application.accept_from_waiting_list
+
+        expect(success).to be false
+        expect(application.errors["mentor"]).to include("has reached full capacity")
+      end
+    end
+
+    context "when mentor and mentee has already been matched" do
+      it "returns false and a mentee error" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        application = spec_new_default_application_with_mentor_and_mentee(mentor, mentee)
+        match = Match.new
+        match.mentor_username = mentor.username
+        match.mentee_username = mentee.username
+        match.save_changes
+        success = application.accept_from_waiting_list
+
+        expect(success).to be false
+        expect(application.errors["mentee"]).to include("already matched")
+      end
+    end
+
+    context "when mentor on waiting_list application has been accepted successfully" do
+      it "returns true, saves application changes and creates a match" do
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        application = spec_new_default_application_with_mentor_and_mentee(mentor, mentee)
+        success = application.accept_from_waiting_list
+        match = Match.where(mentor_username: mentor.username, mentee_username: mentee.username).first
+        mentor = User.where(username: mentor.username).first
+
+        expect(success).to be true
+        expect(application.status).to eq("accepted")
+        expect(mentor.mentee_count).to eq(1)
+        expect(match.mentor_username).to eq(mentor.username)
+        expect(match.mentee_username).to eq(mentee.username)
+      end
+    end
+  end
 end

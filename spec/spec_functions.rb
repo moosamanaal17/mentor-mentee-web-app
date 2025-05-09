@@ -29,7 +29,7 @@ def spec_get_path_with_sessions_successful(path, session)
 end
 
 def spec_post_path_with_sessions_successful(path, session)
-  get path, {}, session
+  post path, {}, session
   expect(last_response.status).to eq(200)
 end
 

@@ -129,7 +129,7 @@ class User < Sequel::Model
       filename = params["profile_pic"][:filename].to_s.encode("UTF-8", invalid: :replace, undef: :replace, replace: "?")
   
       errors.add("filename", "is an invalid file type") unless filename.match?(/\.(png|jpe?g)\z/i)
-      errors.add("tempfile", "file size too large (max 5MB)") if tempfile && tempfile.size > 5 * 1024 * 1024
+      errors.add("tempfile", "size too large (max 5MB)") if tempfile && tempfile.size > 5 * 1024 * 1024
   
       return false unless errors.empty?
   
@@ -149,7 +149,7 @@ class User < Sequel::Model
   
     self.background = params.fetch("background", "")
     self.goals = params.fetch("goals", "")
-    self.save_changes
+    self.save
     true
   end
 end

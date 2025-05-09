@@ -284,7 +284,7 @@ RSpec.describe User do
         success = mentor.update_profile("profile_pic" => { tempfile: tempfile, filename: "profile.jpg" })
 
         expect(success).to be false
-        expect(mentor.errors["tempfile"]).to include("file size too large (max 5MB)")
+        expect(mentor.errors["tempfile"]).to include("size too large (max 5MB)")
         tempfile.close
         tempfile.unlink
       end
