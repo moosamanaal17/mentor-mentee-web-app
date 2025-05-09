@@ -57,7 +57,7 @@ ul li {
   }
 }
 
-#submit input[type="submit"] {
+input[type="submit"] {
   background-color: #7091e6;
   color: white;
   border: none;
@@ -69,6 +69,14 @@ ul li {
   box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
 }
 
-#submit input[type="submit"]:hover {
+input[type="submit"]:hover {
   background-color: #627ec5;
+}
+
+input[type="text"],
+input[type="password"] {
+  padding: 0.5rem;
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  font-size: 1rem;
 }
