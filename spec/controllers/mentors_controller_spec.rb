@@ -85,7 +85,7 @@ RSpec.describe "mentors controllers" do
     end
   end
 
-  describe "/mentors/apply/:mentor_username" do
+  describe "POST /mentors/apply/:mentor_username" do
     context "when session role is different than Mentee" do
       it "redirects to login page" do
         mentor_name = "not_user"
@@ -148,6 +148,43 @@ RSpec.describe "mentors controllers" do
         expect(new_application.mentor_username).to eq(mentor.username)
         expect(new_application.mentee_username).to eq(mentee.username)
         expect(new_application.status).to eq("pending")
+      end
+    end
+  end
+
+  describe "POST /mentors/report/:mentor_username" do
+    context "when not logged in" do
+      it "redirects to login page" do
+        reported_username = "user"
+        spec_post_and_redirect_to_login("/mentors/report/#{reported_username}", { "rack.session" => { logged_in: false } })
+      end
+    end
+
+    context "when session role is different" do
+      it "redirects to login page" do
+        reported_username = "mentor"
+        spec_post_and_redirect_to_login("/mentors/report/#{reported_username}", { "rack.session" => { role: "Admin" } })
+      end
+
+      it "redirects to login page" do
+        reported_username = "mentor"
+        spec_post_and_redirect_to_login("/mentors/report/#{reported_username}", { "rack.session" => { role: "Mentor" } })
+      end
+    end
+
+    context "when logged in as Mentee with valid report values" do
+      it "creates a new report and redirects to mentors get path" do
+        reported_username = "mentor"
+        post "/mentors/report/#{reported_username}", {},
+          { "rack.session" => { logged_in: true, role: "Mentee", username: "mentee" } }
+        report = Report.where(reported_user: reported_username).first
+        
+        expect(report.reporter).to eq("mentee")
+        expect(report.reported_user).to eq("mentor")
+        expect(report.role).to eq("Mentor")
+        expect(report.reason).to eq("Reported by Mentee")
+        expect(last_response).to be_redirect
+        expect(last_response.location).to include("/mentors")
       end
     end
   end

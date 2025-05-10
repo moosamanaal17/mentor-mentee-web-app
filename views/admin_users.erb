@@ -48,7 +48,9 @@
   </table>
 <% end %>
 
-
+<% if @error %>
+  <%= @error %>
+<% end %>
 
 <% if @role == "Mentor" %>
   <hr />
