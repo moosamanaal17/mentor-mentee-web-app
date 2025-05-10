@@ -1,6 +1,6 @@
 class Withdrawal < Sequel::Model(:withdrawals)
   def self.submit(requester, target, role, justification)
-    return { success: false, error: "Justification required." } if justification.to_s.strip.empty?
+    return false if justification.to_s.strip.empty?
 
     create(
       requester: requester,
@@ -9,7 +9,8 @@ class Withdrawal < Sequel::Model(:withdrawals)
       justification: justification.strip,
       status: "pending"
     )
-    { success: true}
+    
+    true
   end
 
   def self.pending_requests

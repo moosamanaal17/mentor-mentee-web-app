@@ -75,7 +75,14 @@ post "/admin/users/mentors/:username/badge" do
     redirect "/admin/users/mentors"
   else
     @error = "Invalid mentor selection."
-    redirect "/admin/users/mentors"
+    @role = "Mentor"
+    @users = User.where(role: "Mentor", verified: true).all
+    @eligible_mentors = User.where(
+      role: "Mentor",
+      year_of_study: "4th year",
+      experienced_badge: false
+    )
+    erb :admin_users
   end
 end
 

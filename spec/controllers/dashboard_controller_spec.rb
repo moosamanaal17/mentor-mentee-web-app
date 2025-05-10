@@ -156,6 +156,36 @@ RSpec.describe "dashboard controllers" do
     end
   end
 
+  describe "POST /admin/set_default_capacity" do
+    context "when capacity param is invalid" do
+      it "redirects to dashborad get path but settings values remains the same" do
+        Setting.set("default_mentee_capacity", 4)
+        post "/admin/set_default_capacity", "default_capacity" => "hola"
+        expect(Setting.get("default_mentee_capacity").to_i).to eq(4)
+        expect(last_response).to be_redirect
+        expect(last_response.location).to include("/admin/dashboard")
+      end
+
+      it "redirects to dashborad get path but settings values remains the same" do
+        Setting.set("default_mentee_capacity", 4)
+        post "/admin/set_default_capacity", "default_capacity" => -6
+        expect(Setting.get("default_mentee_capacity").to_i).to eq(4)
+        expect(last_response).to be_redirect
+        expect(last_response.location).to include("/admin/dashboard")
+      end
+    end
+
+    context "when capacity param is valid" do
+      it "redirects to dashborad get path and updtaes settings" do
+        Setting.set("default_mentee_capacity", 4)
+        post "/admin/set_default_capacity", "default_capacity" => 3
+        expect(Setting.get("default_mentee_capacity").to_i).to eq(3)
+        expect(last_response).to be_redirect
+        expect(last_response.location).to include("/admin/dashboard")
+      end
+    end
+  end
+
   describe "GET /mentor/dashboard" do
     context "when not logged in" do
       it "redirects to login page" do

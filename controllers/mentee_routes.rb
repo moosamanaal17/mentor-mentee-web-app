@@ -65,10 +65,10 @@ end
 
 post "/mentee/withdraw" do
   result = Withdrawal.submit(session[:username], params[:mentor_username], "Mentee", params[:justification])
-  if result[:success]
+  if result
     redirect "/mentee/dashboard"
   else
-    @error = result[:error]
+    @error = "Justification required."
     erb :withdraw_request
   end
 end

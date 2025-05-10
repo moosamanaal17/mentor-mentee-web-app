@@ -182,4 +182,41 @@ RSpec.describe "mentor applications controllers" do
       end
     end
   end
+
+  describe "POST /mentor/report/:mentee_username" do
+    context "when not logged in" do
+      it "redirects to login page" do
+        reported_username = "user"
+        spec_post_and_redirect_to_login("/mentor/report/#{reported_username}", { "rack.session" => { logged_in: false } })
+      end
+    end
+  
+    context "when session role is different" do
+      it "redirects to login page" do
+        reported_username = "mentee"
+        spec_post_and_redirect_to_login("/mentor/report/#{reported_username}", { "rack.session" => { role: "Admin" } })
+      end
+  
+      it "redirects to login page" do
+        reported_username = "mentee"
+        spec_post_and_redirect_to_login("/mentor/report/#{reported_username}", { "rack.session" => { role: "Mentee" } })
+      end
+    end
+  
+    context "when logged in as Mentor with valid report values" do
+      it "creates a new report and redirects to mentor applications path" do
+        reported_username = "mentee"
+        post "/mentor/report/#{reported_username}", {},
+          { "rack.session" => { logged_in: true, role: "Mentor", username: "mentor" } }
+        report = Report.where(reported_user: reported_username).first
+        
+        expect(report.reporter).to eq("mentor")
+        expect(report.reported_user).to eq("mentee")
+        expect(report.role).to eq("Mentee")
+        expect(report.reason).to eq("Reported by Mentor")
+        expect(last_response).to be_redirect
+        expect(last_response.location).to include("/mentor/applications")
+      end
+    end
+  end
 end

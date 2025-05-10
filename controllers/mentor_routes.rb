@@ -37,6 +37,7 @@ post "/mentor/report/:mentee_username" do
 end
 
 ##mentee == mentor??
+## variables may need to be present in both get and post
 get "/mentee/waiting-list" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
 
@@ -94,11 +95,11 @@ end
 
 post "/mentor/withdraw/:mentee_username" do
   result = Withdrawal.submit(session[:username], params[:mentee_username], "Mentor", params[:justification])
-  if result[:success]
+  if result
     redirect "/mentor/dashboard"
   else
     @mentee_username = params[:mentee_username]
-    @error = result[:error]
+    @error = "Justification required."
     erb :withdraw_request
   end
 end
