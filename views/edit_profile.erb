@@ -5,7 +5,6 @@
 <div id="box">
   <h1 id="title">Edit Profile</h1>
 
-<<<<<<< Updated upstream
 <% if @error && @error.any? %>
   <div class="errors">
     <strong>Please fix the following:</strong>
@@ -15,19 +14,9 @@
       <% end %>
     </ul>
   </div>
+<% elsif @message %>
+  <p style="color:green"><%= @message %></p>
 <% end %>
-
-<form action="/profile/edit" method="post" enctype="multipart/form-data">
-  <p>Profile Picture:<br />
-    <input type="file" name="profile_pic" accept="image/png, image/jpeg" />
-  </p>
-=======
-  <% if @error %>
-    <p style="color:red"><%= @error %></p>
-  <% elsif @message %>
-    <p style="color:green"><%= @message %></p>
-  <% end %>
->>>>>>> Stashed changes
 
   <form action="/profile/edit" method="post" enctype="multipart/form-data">
     <p>Profile Picture:<br />
