@@ -195,3 +195,34 @@ get "/admin/archived_users" do
   @archived_users = ArchivedUser.order(Sequel.desc(:deleted_at)).all
   erb :admin_archived_users
 end
+
+get "/admin/reassign" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+
+  matched_mentees = Match.select(:mentee_username)
+  @unmatched_mentees = User.where(role: "Mentee", verified: true).exclude(username: matched_mentees)
+
+  @available_mentors = User.available_mentors
+
+  erb :admin_reassignments
+end
+
+post"/admin/reassign" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+
+  mentee_username = params[:mentee_username]
+  mentor_username = params[:mentor_username]
+
+  mentee = User[mentee_username]
+  mentor = User[mentor_username]
+
+  if mentee && mentor && ValidationHelpers.mentor_available?(mentor)
+    Match.create(mentor_username: mentor.username, mentee_username: mentee.username)
+    mentor.increment_mentee_count
+    @message = "Mentee #{mentee.username} has been assigned to mentor #{mentor.username}"
+  else
+    @error = "Could not assign: invalid users or mentor at capacity."
+  end
+
+  redirect "/admin/reassign"
+end
