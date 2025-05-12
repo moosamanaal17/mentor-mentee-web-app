@@ -6,6 +6,7 @@
 <% if @applications.empty? %>
   <p>No applications at the moment.</p>
 <% else %>
+  <% reported = Report.where(reporter: session[:username]).map(:reported_user) %>
   <% @applications.each do |app| %>
     <% matched = Match.where(mentee_username: app.mentee_username, mentor_username: session[:username]).first %>
     <div style="<%= 'background-color:#e0ffe0;padding:10px;border:2px solid green;' if matched %>">
@@ -21,9 +22,17 @@
       <form method="post" action="/mentor/decline/<%= app.mentee_username %>">
         <input type="submit" value="Decline" />
       </form>
-      <form method="post" action="/mentor/report/<%= app.mentee_username %>">
-        <input type="submit" value="Report this Mentee" />
-      </form> 
+
+      <% if reported.include?(mentor.username) %>
+        <p style="color:red"><strong>You have reported this mentor.</strong></p>
+      <% else %>
+        <form method="post" action="/mentors/report/<%= app.mentee_username %>">
+          <label>Reason for reporting:</label><br />
+          <textarea name="reason" required rows="2" cols="40"></textarea><br />
+          <input type="submit" value="Report this Mentee" />
+        </form>
+      <% end %>
+
     <% if matched %>
       <p style="color:green"><strong>This mentee has already been accepted.</strong></p>
     <% end %>

@@ -32,8 +32,16 @@ end
 
 post "/mentor/report/:mentee_username" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
-  Report.create_report(session[:username], params[:mentee_username], "Mentee", "Reported by Mentor")
-  redirect "/mentor/applications"
+
+  reason = params["reason"].to_s.strip
+  if reason.empty?
+    @error = "Please provide a reason for reporting this mentee."
+    redirect "/mentor/applications"
+  else
+    Report.create_report(session[:username], params[:mentee_username], "Mentee", reason)
+    @message = "Mentee reported successfully."
+    redirect "/mentor/applications"
+  end
 end
 
 ##mentee == mentor??

@@ -99,3 +99,62 @@ get "/admin/matches" do
   @matches = Match.all
   erb :admin_matches
 end
+
+get "/admin/reports" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+  @reports_by_user = Report.pending_reports
+  erb :admin_reports
+end
+
+post "/admin/flag/:username" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+  user = User[params[:username]]
+  if user
+    reason = params[:reason].to_s.strip
+    if reason.empty?
+      @error = "Flagging reason is required."
+    else
+      FlaggedUser.flag(username: user.username, reason: reason, flagged_by: session[:username])
+
+      user.increment_flag_count if user.respond_to?(:increment_flag_count)
+      @message ="User #{user.username} has been flagged."
+    end
+  else
+    @error = "User not found."
+  end
+  redirect "/admin/dashboard"
+end
+
+post "/admin/ignore" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+  
+  reporter = params[:reporter]
+  reported_user = params[:reported_user]
+
+  if reporter && reported_user
+    deleted = Report.where(reporter: reporter, reported_user: reported_user).delete
+    if deleted > 0
+      @message ="Report by #{reporter} against #{reported_user} was ignored."
+    else
+      @error = "No matching report found"
+    end
+  else
+    @error = "Missing report details"
+  end
+
+  redirect "/admin/reports"
+end
+
+post "/admin/unflag/:username" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+
+  if FlaggedUser.flagged?(params[:username])
+    FlaggedUser.unflag(params[:username])
+    @message = "User #{params[:username]} has been unflagged."
+  else
+    @error = "User not flagged"
+  end
+
+  redirect "/admin/dashboard"
+end
+

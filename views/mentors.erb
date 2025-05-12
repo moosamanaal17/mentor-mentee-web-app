@@ -16,6 +16,7 @@
 <% if @mentors.empty? %>
   <p>No mentors currently available.</p>
 <% else %>
+  <% reported = Report.where(reporter: session[:username]).map(:reported_user) %>
   <ul>
     <% @mentors.each_with_index do |mentor, index| %>
       <li>
@@ -34,9 +35,15 @@
             <input type="submit" value="Submit Preference" />
           </form>
           
-        <form method="post" action="/mentors/report/<%= mentor.username %>">
-          <input type="submit" value="Report this mentor" />
-        </form>
+          <% if reported.include?(mentor.username) %>
+            <p style="color:red"><strong>You have reported this mentor.</strong></p>
+          <% else %>
+            <form method="post" action="/mentors/report/<%= mentor.username %>">
+              <label>Reason for reporting:</label><br />
+              <textarea name="reason" required rows="2" cols="40"></textarea><br />
+              <input type="submit" value="Report this mentor" />
+            </form>
+          <% end %>
         <% end %>
       </li>
       <hr />

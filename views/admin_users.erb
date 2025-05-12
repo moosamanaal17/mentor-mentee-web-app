@@ -13,6 +13,8 @@
         <th>Year of Study</th>
         <th>Goals</th>
         <th>Background</th>
+        <th>Flagged?</th>
+        <th>Flag Count</th>
         <% if @role == "Mentor" %>
           <th>Capacity</th>
           <th>Current Mentees</th>
@@ -31,6 +33,8 @@
           <td><%= u.year_of_study %></td>
           <td><%= u.goals %></td>
           <td><%= u.background %></td>
+          <td><%= FlaggedUser.flagged?(u.username)&.status == "flagged" ? "Yes" : "No" %></td>
+          <td><%= u.flag_count || 0 %></td>
           <% if @role == "Mentor" %>
             <td><%= u.mentee_capacity || Setting.get("default_mentee_capacity") %></td>
             <td><%= u.mentee_count || 0 %></td>

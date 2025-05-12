@@ -50,13 +50,13 @@
   <p><a href="/profile/edit">Edit Profile</a></p>
 
   <% if session[:role] == "Admin" %>
-    <p><a href="/admin/dashboard">Back to Dashboard</a></p>
+    <p><a href="/admin/dashboard">Dashboard</a></p>
   <% elsif session[:role] == "Mentor" %>
-    <p><a href="/mentor/dashboard">Back to Dashboard</a></p>
+    <p><a href="/mentor/dashboard">Dashboard</a></p>
   <% elsif session[:role] == "Mentee" %>
-    <p><a href="/mentee/dashboard">Back to Dashboard</a></p>
+    <p><a href="/mentee/dashboard">Dashboard</a></p>
   <% else %>
-    <p><a href="/">Back to Dashboard</a></p>
+    <p><a href="/">Dashboard</a></p>
   <% end %>
 
   <p><a href="/logout">Logout</a></p>

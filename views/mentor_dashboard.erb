@@ -1,6 +1,13 @@
 <%= erb :"common/header" %>
 
 <h1>Welcome, Mentor!</h1>
+<% flagged = FlaggedUser.flagged?(session[:username]) %>
+<% if flagged && flagged.status == "flagged" %>
+  <div style"color:red; border:1px solid red; padding:1em;" >
+    <strong>⚠ You have been flagged by an admin.</strong><br/>
+    Reason: <%= flagged.reason %>
+  </div>
+<% end %>
 
 <p>This is your mentor dashboard. Here you can:</p>
 <ul>

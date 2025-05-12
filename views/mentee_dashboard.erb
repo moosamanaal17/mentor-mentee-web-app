@@ -6,6 +6,14 @@
 <div id="box">
   <h1 id="title">Welcome, Mentee!</h1>
 
+  <% flagged = FlaggedUser.flagged?(session[:username]) %>
+  <% if flagged && flagged.status == "flagged" %>
+    <div style"color:red; border:1px solid red; padding:1em;" >
+      <strong>⚠ You have been flagged by an admin.</strong><br/>
+      Reason: <%= flagged.reason %>
+    </div>
+  <% end %>
+
   <% if session[:block_browsing] %>
     <p><strong><%= session[:block_browsing] %></strong></p>
     <% session[:block_browsing] = nil %>

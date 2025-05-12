@@ -54,6 +54,24 @@
 <h2>Manage Withdrawals</h2>
 <p><a href="/admin/withdrawals">Review Withdrawal Requests</a></p>
 
+<% flagged = FlaggedUser.all_flagged %>
+<% if flagged.any? %>
+  <h2>Flagged Users</h2>
+  <ul>
+    <% flagged.each do |f| %>
+      <li>
+        <strong><%= f.username %></strong> - <%= f. reason %>
+        <form method="post" action="/admin/unflag/<%= f.username %>" style="display:inline">
+          <input type="submit" value="Unflag" />
+        </form>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
+<h2>Manage Reports</h2>
+<p><a href="/admin/reports">Review User Reports</a></p>
+
 <h2> Create a New Admin </h2>
 <p><a href="/admin_signup"> Go to Admin Signup Form</a></p>
 

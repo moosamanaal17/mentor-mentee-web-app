@@ -1,0 +1,44 @@
+<%= erb :"common/header" %>
+
+<h2>Reported Users</h2>
+
+<% visible_report_count = 0 %>
+
+<% @reports_by_user.each do |username, reports| %>
+  <% flagged = FlaggedUser.flagged?(username) %>
+  <% next if flagged && flagged.status == "resolved" %>
+
+  <% visible_report_count += 1 %>
+  <div style="border: 1px solid #ccc; margin-bottom: 1em; padding: 1em">
+    <strong>Reported User:</strong> <%= username %><br/>
+    <strong>Role:</strong> <%= reports.first.role %><br/>
+    <strong>Reports:</strong>
+    <ul>
+      <% reports.each do |r| %>
+        <li><strong><%= r.reporter %>:</strong> <%= r.reason %> (<%= r.created_at.strftime("%d %b %Y") %>)</li>
+        <form method="post" action="/admin/ignore">
+          <input type="hidden" name="reporter" value="<%= r.reporter %>">
+          <input type="hidden" name="reported_user" value="<%= r.reported_user %>">
+          <input type="submit" value="Ignore Report" />
+        </form>
+      <% end %>
+    </ul>
+
+    <% if flagged && flagged.status == "flagged" %>
+      <p style="color:red"><strong>This user has been flagged</strong></p>
+    <% else %>
+      <form method="post" action="/admin/flag/<%= username %>">
+        <label for="reason">Admin Justification for Flagging:</label><br/>
+        <textarea name="reason" rows="3" cols="50" required></textarea><br/>
+        <input type="submit" value="Flag User" />
+      </form>
+    <% end %>
+  </div>
+<% end %>
+
+<% if visible_report_count == 0 %>
+  <p>No user reports submitted.</p>
+<% end %>
+
+<p><a href="/admin/dashboard">Back to Dashboard</a></p>
+<%= erb :"common/footer" %>

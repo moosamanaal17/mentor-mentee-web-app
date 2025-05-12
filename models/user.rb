@@ -152,4 +152,11 @@ class User < Sequel::Model
     self.save
     true
   end
+
+  def increment_flag_count
+    self.flag_count ||= 0
+    self.flag_count += 1
+    save_changes
+  end
+  
 end

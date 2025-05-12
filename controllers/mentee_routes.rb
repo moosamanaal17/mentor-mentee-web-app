@@ -44,8 +44,16 @@ end
 #reporting a mentor
 post "/mentors/report/:mentor_username" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
-  Report.create_report(session[:username], params[:mentor_username], "Mentor", "Reported by Mentee")
-  redirect "/mentors"
+  
+  reason = params["reason"].to_s.strip
+  if reason.empty?
+    @error = "Please provide a reason for reporting this mentor."
+    redirect "/mentors"
+  else
+    Report.create_report(session[:username], params[:mentor_username], "Mentor", reason)
+    @message = "Mentor reported successfully."
+    redirect "/mentors"
+  end
 end
 
 #view assigned mentor (for mentee)

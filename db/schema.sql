@@ -57,3 +57,10 @@ CREATE TABLE default_settings (
   value TEXT
 );
 
+CREATE TABLE flagged_users (
+  username TEXT PRIMARY KEY,
+  reason TEXT NOT NULL,
+  flagged_by TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  status TEXT DEFAULT 'flagged',
+);
