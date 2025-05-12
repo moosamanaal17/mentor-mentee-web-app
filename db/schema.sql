@@ -64,3 +64,12 @@ CREATE TABLE flagged_users (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   status TEXT DEFAULT 'flagged',
 );
+
+CREATE TABLE archived_users (
+  username TEXT PRIMARY KEY,
+  email TEXT,
+  role TEXT,
+  deleted_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  deleted_by TEXT,
+  reason TEXT
+);

@@ -158,3 +158,40 @@ post "/admin/unflag/:username" do
   redirect "/admin/dashboard"
 end
 
+post "/admin/delete_user/:username" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+
+  username = params[:username]
+  user = User[username]
+
+  if user
+
+    user.archive!(deleted_by: session[:username], reason: "Flagged and deleted by admin")
+    Application.where(mentee_username: username).delete
+    Application.where(mentor_username: username).delete
+
+    Match.where(mentee_username: username).delete
+    Match.where(mentor_username: username).delete
+
+    Withdrawal.where(requester: username).delete
+    Withdrawal.where(target: username).delete
+    
+    Report.where(reported_user: username).delete
+    
+    FlaggedUser.where(username: username).delete
+    
+    user.delete
+
+    @message = "Flagged user #{username} has bee archived and deleted"
+  else
+    @error = "User not found."
+  end
+
+  redirect "/admin/dashboard"
+end
+
+get "/admin/archived_users" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+  @archived_users = ArchivedUser.order(Sequel.desc(:deleted_at)).all
+  erb :admin_archived_users
+end

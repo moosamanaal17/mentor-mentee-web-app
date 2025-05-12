@@ -159,4 +159,14 @@ class User < Sequel::Model
     save_changes
   end
   
+  def archive!(deleted_by:, reason:)
+    ArchivedUser.create(
+      username: self.username,
+      email: self.email,
+      role: self.role,
+      deleted_at: Time.now,
+      deleted_by: deleted_by,
+      reason: reason
+    )
+  end
 end

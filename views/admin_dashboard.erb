@@ -60,9 +60,12 @@
   <ul>
     <% flagged.each do |f| %>
       <li>
-        <strong><%= f.username %></strong> - <%= f. reason %>
-        <form method="post" action="/admin/unflag/<%= f.username %>" style="display:inline">
+        <strong><%= f.username %></strong>: <%= f. reason %>
+        <form method="post" action="/admin/unflag/<%= f.username %>" >
           <input type="submit" value="Unflag" />
+        </form>
+        <form method="post" action="/admin/delete_user/<%= f.username %>" onsubmit="return confirm('Are you sure you want to permanently delete this user?');">
+          <input type="submit" value="Delete User"/>
         </form>
       </li>
     <% end %>
@@ -71,6 +74,8 @@
 
 <h2>Manage Reports</h2>
 <p><a href="/admin/reports">Review User Reports</a></p>
+<p><a href="/admin/archived_users">View Archived Users</a></p>
+
 
 <h2> Create a New Admin </h2>
 <p><a href="/admin_signup"> Go to Admin Signup Form</a></p>
