@@ -23,7 +23,7 @@ ul li {
   width: 100%;
   text-align: center;
   padding: 30px 0 30px 0;
-  margin: 5% 0 0 0;
+  margin: 10% 0 0 0;
   font-weight: 800;
 }
 
@@ -36,7 +36,7 @@ ul li {
   border-radius: 10px;
   text-align: center;
   box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
-  }
+}
 
 #title {
   padding: 1rem;
@@ -80,3 +80,4 @@ input[type="password"] {
   border-radius: 6px;
   font-size: 1rem;
 }
+

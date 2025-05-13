@@ -1,0 +1,32 @@
+#box2 {
+  color: grey;
+  text-align: center;
+  padding: 30px 10px 5px 10px;
+  background-color: #dae4f9;
+  margin: 15% 35% 0.5% 35%;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
+}
+
+#footer2 {
+  position: flex;
+  bottom: 0;
+  width: 100%;
+  text-align: center;
+  padding: 30px 0 30px 0;
+  margin: 17% 0 0 0;
+  font-weight: 800;
+}
+
+@media screen and (max-width: 1000px){
+  #footer2{
+    margin: 40% 0 0 0;
+  }
+}
+
+@media screen and (max-width: 700px){
+  #footer2{
+    margin: 70% 0 0 0;
+  }
+}

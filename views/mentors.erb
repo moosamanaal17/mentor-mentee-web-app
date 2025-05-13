@@ -1,56 +1,89 @@
 <%= erb :"common/header" %>
+<title>Mentor Selection</title>
+<link rel="stylesheet" href="/style/selection.css">
 
-<h1>Available Mentors</h1>
+<h2 id="header">University of Steele City</h2>
 
-<% if @application && @application.errors.any? %>
-  <p>There was a problem with your application:</p>
-  <ul>
-    <% @application.errors.full_messages.each do |error| %>
-      <li><%= error %></li>
-    <% end %>
-  </ul>
-<% elsif @message %>
-  <p style="color:green"><%= @message %></p>
-<% end %>
+<div id="box2">
+  <h1 id="title">Available Mentors</h1>
 
-<% if @mentors.empty? %>
-  <p>No mentors currently available.</p>
-<% else %>
-  <% reported = Report.where(reporter: session[:username]).map(:reported_user) %>
-  <ul>
-    <% @mentors.each_with_index do |mentor, index| %>
-      <li>
-        <strong>ID:</strong> M<%= index + 1 %> 
-        <% if mentor.experienced_badge %> 🌟 <% end %> <br />
-        <strong>Year:</strong> <%= mentor.year_of_study %><br />
-        <strong>Expertise:</strong> <%= mentor.background || 'N/A' %><br />
+  <% if @application && @application.errors.any? %>
+    <p>There was a problem with your application:</p>
+    <ul>
+      <% @application.errors.full_messages.each do |error| %>
+        <li><%= error %></li>
+      <% end %>
+    </ul>
+  <% elsif @message %>
+    <p style="color:green"><%= @message %></p>
+  <% end %>
 
-        <% if @applied.include?(mentor.username) %>
-          <p style="color:blue"><strong>You have already applied to this mentor.</strong></p>
-        <% else %>
-        
-          <form method="post" action="/mentors/apply/<%= mentor.username %>">
-            <label>Justification (max 100 words):</label><br />
-            <textarea name="justification" required maxlength="600"></textarea><br />
-            <input type="submit" value="Submit Preference" />
-          </form>
-          
-          <% if reported.include?(mentor.username) %>
-            <p style="color:red"><strong>You have reported this mentor.</strong></p>
+  <% if @mentors.empty? %>
+    <p>No mentors currently available.</p>
+  <% else %>
+    <% reported = Report.where(reporter: session[:username]).map(:reported_user) %>
+    <ul>
+      <% @mentors.each_with_index do |mentor, index| %>
+        <li>
+          <strong>ID:</strong> M<%= index + 1 %> 
+          <% if mentor.experienced_badge %> 🌟 <% end %> <br />
+          <strong>Year:</strong> <%= mentor.year_of_study %><br />
+          <strong>Expertise:</strong> <%= mentor.background || 'N/A' %><br />
+
+          <% if @applied.include?(mentor.username) %>
+            <p style="color:blue"><strong>You have already applied to this mentor.</strong></p>
           <% else %>
-            <form method="post" action="/mentors/report/<%= mentor.username %>">
-              <label>Reason for reporting:</label><br />
-              <textarea name="reason" required rows="2" cols="40"></textarea><br />
-              <input type="submit" value="Report this mentor" />
+          
+            <form method="post" action="/mentors/apply/<%= mentor.username %>">
+              <label>Justification (max 100 words):</label><br />
+              <textarea name="justification" required maxlength="600"></textarea><br />
+              <input type="submit" value="Submit Preference" />
             </form>
+            
+            <% if reported.include?(mentor.username) %>
+              <p style="color:red"><strong>You have reported this mentor.</strong></p>
+            <% else %>
+              <form method="post" action="/mentors/report/<%= mentor.username %>">
+                <label>Reason for reporting:</label><br />
+                <textarea name="reason" required rows="2" cols="40"></textarea><br />
+                <input type="submit" value="Report this mentor" />
+              </form>
+            <% end %>
           <% end %>
-        <% end %>
-      </li>
+        </li>
       <hr />
-    <% end %>
-  </ul>
-<% end %>      
+        <li>
+          <strong>ID:</strong> M<%= index + 1 %> 
+          <% if mentor.experienced_badge %> 🌟 <% end %> <br />
+          <strong>Year:</strong> <%= mentor.year_of_study %><br />
+          <strong>Expertise:</strong> <%= mentor.background || 'N/A' %><br />
 
-<p><a href="/mentee/dashboard">Back to Dashboard</a></p>
+          <% if @applied.include?(mentor.username) %>
+            <p style="color:blue"><strong>You have already applied to this mentor.</strong></p>
+          <% else %>
+          
+            <form method="post" action="/mentors/apply/<%= mentor.username %>">
+              <label>Justification (max 100 words):</label><br />
+              <br />
+              <textarea name="justification" required maxlength="600"></textarea><br />
+              <br />
+              <input type="submit" value="Submit Preference" />
+            </form>
+            
+          <form method="post" action="/mentors/report/<%= mentor.username %>">
+            <input type="submit" value="Report this mentor" />
+          </form>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>      
+
+  <hr />
+
+  <p><a href="/mentee/dashboard">Back to Dashboard</a></p>
+</div>
+
+<h2 id = "footer"> 2025 University of Steele City </h2>
 
 <%= erb :"common/footer" %>

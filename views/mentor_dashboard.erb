@@ -1,4 +1,6 @@
 <%= erb :"common/header" %>
+<title>Mentor Dashboard</title>
+<h2 id="header">University of Steele City</h2>
 
 <h1>Welcome, Mentor!</h1>
 <% flagged = FlaggedUser.flagged?(session[:username]) %>
@@ -9,17 +11,30 @@
   </div>
 <% end %>
 
-<p>This is your mentor dashboard. Here you can:</p>
-<ul>
-  <li>View your assigned mentees</li>
-  <p><a href="/mentor/applications">View applications</a></p>
-  <li><a href="/mentee/waiting-list">View Waiting List</a></li>
-  <li>Update your profile</li>
-  <li>Set Availability</li>
-</ul>
+<div id="box">
+  <h1 id="title">Welcome, Mentor!</h1>
 
-<p><a href="/mentor/matches"><strong>View Your assigned mentees</strong></a></p>
-<p><a href="/profile">View Profile</a></p>
-<p><a href="/logout">Logout</a></p>
+  <p>This is your mentor dashboard. Here you can:</p>
+  <br />
+  <ul>
+    <li><a href="/mentor/matches">View Your assigned mentees</a></li>
+    <br />
+    <li><a href="/mentor/applications">View applications</a></li>
+    <br />
+    <li><a href="/mentee/waiting-list">View Waiting List</a></li>
+    <br />
+    <li>Update your profile</li>
+    <br />
+    <li>Set Availability</li>
+    <br />
+  </ul>
+
+  <hr />
+
+  <p><a href="/profile">View Profile</a></p>
+  <p><a href="/logout">Logout</a></p>
+</div>
+
+<h2 id = "footer"> 2025 University of Steele City </h2>
 
 <%= erb :"common/footer" %>
