@@ -1,23 +1,33 @@
 <%= erb :"common/header" %>
-<h1>Your Assigned Mentees</h1>
-<% if @mentees.empty? %>
-  <p>No mentees assigned yet.</p>
-<% else %>
-  <ul>
-    <% @mentees.each do |mentee| %>
-      <li>
-        <strong>Name:</strong> <%= mentee.username %><br>
-        <strong>Email:</strong> <%= mentee.email %><br>
-        <% if mentee.profile_pic %>
-          <img src="<%= mentee.profile_pic %>" alt="Mentee Picture" style="max-width:150px"/><br>
-        <% end %>
-        <form method="get" action="/mentor/withdraw/<%= mentee.username %>">
-          <input type="submit" value="Request Withdrawal from This Mentee" />
-        </form>
-      </li>
-      <hr>
-    <% end %>
-  </ul>
-<% end %>
-<p><a href="/mentor/dashboard">Back</a></p>        
+<title>Assigned Mentees</title>
+<link rel="stylesheet" href="/style/small.css">
+
+<h2 id="header">University of Steele City</h2>
+
+<div id="box2">
+  <h1 id="title">Your Assigned Mentees</h1>
+  <% if @mentees.empty? %>
+    <p>No mentees assigned yet.</p>
+  <% else %>
+    <ul>
+      <% @mentees.each do |mentee| %>
+        <li>
+          <strong>Name:</strong> <%= mentee.username %><br>
+          <strong>Email:</strong> <%= mentee.email %><br>
+          <% if mentee.profile_pic %>
+            <img src="<%= mentee.profile_pic %>" alt="Mentee Picture" style="max-width:150px"/><br>
+          <% end %>
+          <form method="get" action="/mentor/withdraw/<%= mentee.username %>">
+            <input type="submit" value="Request Withdrawal from This Mentee" />
+          </form>
+        </li>
+        <hr>
+      <% end %>
+    </ul>
+  <% end %>
+  <p><a href="/mentor/dashboard">Back</a></p>  
+</div>
+
+<h2 id = "footer2"> 2025 University of Steele City </h2>
+
 <%= erb :"common/footer" %>

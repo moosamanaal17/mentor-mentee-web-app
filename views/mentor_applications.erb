@@ -1,46 +1,56 @@
 <%= erb :"common/header" %>
-<h1>Mentee Applications</h1>
-<% user = User.where(username: session[:username]).first %>
-<p><strong>Current Capacity:</strong> <%= user.mentee_count || 0 %>/<%= user.mentee_capacity || Setting.get("default_mentee_capacity") %></p>
+<title>See Mentee Applications</title>
 
-<% if @applications.empty? %>
-  <p>No applications at the moment.</p>
-<% else %>
-  <% reported = Report.where(reporter: session[:username]).map(:reported_user) %>
-  <% @applications.each do |app| %>
-    <% matched = Match.where(mentee_username: app.mentee_username, mentor_username: session[:username]).first %>
-    <div style="<%= 'background-color:#e0ffe0;padding:10px;border:2px solid green;' if matched %>">
-    <div>
-      <p><strong>Justification:</strong> <%= app.justification %></p>
-      <% unless @capacity_reached %>
-        <form method="post" action="/mentor/accept/<%= app.mentee_username %>">
-         <input type="submit" value="Accept" />
+<h2 id="header">University of Steele City</h2>
+
+<div id="box">
+  <h1 id="title">Mentee Applications</h1>
+  <% user = User.where(username: session[:username]).first %>
+  <p><strong>Current Capacity:</strong> <%= user.mentee_count || 0 %>/<%= user.mentee_capacity || Setting.get("default_mentee_capacity") %></p>
+
+  <% if @applications.empty? %>
+    <p>No applications at the moment.</p>
+  <% else %>
+    <% reported = Report.where(reporter: session[:username]).map(:reported_user) %>
+    <% @applications.each do |app| %>
+      <% matched = Match.where(mentee_username: app.mentee_username, mentor_username: session[:username]).first %>
+      <div style="<%= 'background-color:#e0ffe0;padding:10px;border:2px solid green;' if matched %>">
+        <p><strong>Justification:</strong> <%= app.justification %></p>
+        <% unless @capacity_reached %>
+          <form method="post" action="/mentor/accept/<%= app.mentee_username %>">
+          <input type="submit" value="Accept" />
+          </form>
+        <% else %>
+          <p style="color:red">Mentor capacity reached. Cannot accept more mentees.</p>
+        <% end %>
+        <form method="post" action="/mentor/decline/<%= app.mentee_username %>">
+          <input type="submit" value="Decline" />
         </form>
-      <% else %>
-        <p style="color:red">Mentor capacity reached. Cannot accept more mentees.</p>
-      <% end %>
-      <form method="post" action="/mentor/decline/<%= app.mentee_username %>">
-        <input type="submit" value="Decline" />
-      </form>
 
-      <% if reported.include?(app.mentee_username) %>
-        <p style="color:red"><strong>You have reported this mentor.</strong></p>
-      <% else %>
-        <form method="post" action="/mentors/report/<%= app.mentee_username %>">
-          <label>Reason for reporting:</label><br />
-          <textarea name="reason" required rows="2" cols="40"></textarea><br />
-          <input type="submit" value="Report this Mentee" />
-        </form>
-      <% end %>
+        <hr />
 
-    <% if matched %>
-      <p style="color:green"><strong>This mentee has already been accepted.</strong></p>
+        <% if reported.include?(app.mentee_username) %>
+          <p style="color:red"><strong>You have reported this mentor.</strong></p>
+        <% else %>
+          <form method="post" action="/mentors/report/<%= app.mentee_username %>">
+            <label>Reason for reporting:</label><br />
+            <textarea name="reason" required rows="2" cols="40"></textarea><br />
+            <br />
+            <input type="submit" value="Report this Mentee" />
+          </form>
+        <% end %>
+
+      <% if matched %>
+        <p style="color:green"><strong>This mentee has already been accepted.</strong></p>
+      <% end %>
+      </div>
+      <hr />
     <% end %>
-    </div>
-    <hr />
   <% end %>
-<% end %>
 
-<p><a href="/mentor/dashboard">Back to Dashboard</a></p>
+  <p><a href="/mentor/dashboard">Back to Dashboard</a></p>
+</div>
+
+<h2 id = "footer"> 2025 University of Steele City </h2>
+
 <%= erb :"common/footer" %>
-  

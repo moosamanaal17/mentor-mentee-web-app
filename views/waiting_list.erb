@@ -1,39 +1,47 @@
 <%= erb :"common/header" %>
+<title>Waiting List</title>
+<link rel="stylesheet" href="/style/small.css">
 
-<h1>Mentees on Waiting List</h1>
+<h2 id="header">University of Steele City</h2>
 
-<% if @error %>
-  <p style="color: red;"><strong><%= @error %></strong></p>
-<% end %>
+<div id="box2">
+  <h1 id="title">Mentees on Waiting List</h1>
 
-<p><strong>Current Capacity:</strong> <%= @mentee_count %>/<%= @max_capacity %></p>
+  <% if @error %>
+    <p style="color: red;"><strong><%= @error %></strong></p>
+  <% end %>
 
-<% if @waiting_list.empty? %>
-  <p>No unmatched mentees on the waiting list.</p>
-<% else %>
-  <ul>
-    <% @waiting_list.each do |app| %>
-      <% mentee = User.where(username: app.mentee_username).first %>
-      <li>
-        <strong>Year:</strong> <%= mentee&.year_of_study || "N/A" %><br>
-        <strong>Background:</strong> <%= mentee&.background %><br>
-        <strong>Goals:</strong> <%= mentee&.goals %><br>
-        <strong>Justification:</strong> <%= app.justification %><br>
-        <strong>Submitted:</strong> <%= app.created_at.strftime("%d %b %Y") %>   
-        
-        <% if @at_capacity %>
-          <p>You have reached your mentee capacity.</p>
-        <% else %>
-          <form method="post" action="/mentor/waiting-list/accept/<%= mentee.username %>">
-            <input type="submit" value="Accept Mentee" />
-          </form>
-        <% end %>  
-      </li>
-      <hr>
-    <% end %>
-  </ul>
-<% end %>
+  <p><strong>Current Capacity:</strong> <%= @mentee_count %>/<%= @max_capacity %></p>
 
-<p><a href="/mentor/dashboard">Back to Dashboard</a></p>
+  <% if @waiting_list.empty? %>
+    <p>No unmatched mentees on the waiting list.</p>
+  <% else %>
+    <ul>
+      <% @waiting_list.each do |app| %>
+        <% mentee = User.where(username: app.mentee_username).first %>
+        <li>
+          <strong>Year:</strong> <%= mentee&.year_of_study || "N/A" %><br>
+          <strong>Background:</strong> <%= mentee&.background %><br>
+          <strong>Goals:</strong> <%= mentee&.goals %><br>
+          <strong>Justification:</strong> <%= app.justification %><br>
+          <strong>Submitted:</strong> <%= app.created_at.strftime("%d %b %Y") %>   
+          
+          <% if @at_capacity %>
+            <p>You have reached your mentee capacity.</p>
+          <% else %>
+            <form method="post" action="/mentor/waiting-list/accept/<%= mentee.username %>">
+              <input type="submit" value="Accept Mentee" />
+            </form>
+          <% end %>  
+        </li>
+        <hr>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <p><a href="/mentor/dashboard">Back to Dashboard</a></p>
+</div>
+
+<h2 id = "footer2"> 2025 University of Steele City </h2>
 
 <%= erb :"common/footer" %>
