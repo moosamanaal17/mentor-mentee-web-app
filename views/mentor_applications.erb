@@ -23,7 +23,7 @@
         <input type="submit" value="Decline" />
       </form>
 
-      <% if reported.include?(mentor.username) %>
+      <% if reported.include?(app.mentee_username) %>
         <p style="color:red"><strong>You have reported this mentor.</strong></p>
       <% else %>
         <form method="post" action="/mentors/report/<%= app.mentee_username %>">
