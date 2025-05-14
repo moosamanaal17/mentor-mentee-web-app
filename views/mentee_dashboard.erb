@@ -47,9 +47,12 @@
             <%= app.mentor_username %>
           <% end %><br />
           <strong>Status:</strong>
-          <% if app.status == "withdrawn" %>
+          <% case app.status
+            when "withdrawn" %>
             <span style="color:gray;"><strong>Withdrawn</strong></span>
-          <% else %>
+          <% when "unmatched_by_admin" %>
+            <span style="color:red;"><strong>unmatched by Admin</strong></span>
+          <% else %>  
             <%= app.status.capitalize %>
           <% end %><br />
           <strong>Justification:</strong> <%= app.justification %><br />

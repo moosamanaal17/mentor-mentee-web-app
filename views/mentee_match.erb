@@ -6,7 +6,7 @@
 
 <div id="box2"
   <h1 id="title">Your assigned mentors</h1>
-  <% if @mentor%>
+  <% if @match && @mentor%>
     <p><strong>Name:</strong> <%= @mentor.username%></p>
     <p><strong>Email:</strong> <%= @mentor.email%></p>
     <% if @mentor.profile_pic %>
@@ -15,8 +15,10 @@
     <form method="get" action="/mentee/withdraw">
       <input type="submit" value="Request Withdrawal from Mentor" />
     </form>
-  <% else %>
+  <% elsif @match.nil? %>
     <p>You have not been matched with a mentor yet.</p>
+  <% else %>
+    <p style="color:red;">You were unmatched by an admin</p>
   <% end %>
   <p><a href="/mentee/dashboard">Back</a></p>
 </div>
