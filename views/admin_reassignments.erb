@@ -1,48 +1,54 @@
 <%= erb :"common/header" %>
 <title>Admin Reassignment</title>
+<link rel="stylesheet" href="/style/areas.css">
 
 <h2 id="header">UniConnect USC</h2>
 
-<h2> Manual Reassignment of Mentees</h2>
+<div id="box2">
+  <h2 id="title">Manual Reassignment of Mentees</h2>
 
-<% if @unmatched_mentees.nil? || @unmatched_mentees.empty? %>
-  <p>There are no mentees to be manually reassigned.</p>
-<% else %>
-  <table border="1" cellpadding="6">
-    <thead>
-      <tr>
-        <th>Mentee Username</th>
-        <th>Email</th>
-        <th>Year</th>
-        <th>Reassign to Mentor</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @unmatched_mentees.each do |mentee| %>
+  <% if @unmatched_mentees.nil? || @unmatched_mentees.empty? %>
+    <p>There are no mentees to be manually reassigned.</p>
+  <% else %>
+    <table border="1" cellpadding="6">
+      <thead>
         <tr>
-          <td><%= mentee.username %></td>
-          <td><%= mentee.email %></td>
-          <td><%= mentee.year_of_study %></td>
-          <td>
-            <% if @available_mentors.nil? || @available_mentors.empty? %>
-              <em>No available mentors</em>
-            <% else %>
-              <form method="post" action="/admin/reassign">
-                <input type="hidden" name="mentee_username" value="<%= mentee.username %>">
-                <select name="mentor_username">
-                  <% @available_mentors.each do |mentor| %>
-                    <option value="<%= mentor.username %>"><%= mentor.username %> (<%= mentor.mentee_count || 0 %>/<%= mentor.mentee_capacity || Setting.get("default_mentee_capacity") %>)</option>
-                  <% end %>
-                </select>
-                <input type="submit" value="Reassign">
-              </form>
-            <% end %>
-          </td>
+          <th>Mentee Username</th>
+          <th>Email</th>
+          <th>Year</th>
+          <th>Reassign to Mentor</th>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% end %>
+      </thead>
+      <tbody>
+        <% @unmatched_mentees.each do |mentee| %>
+          <tr>
+            <td><%= mentee.username %></td>
+            <td><%= mentee.email %></td>
+            <td><%= mentee.year_of_study %></td>
+            <td>
+              <% if @available_mentors.nil? || @available_mentors.empty? %>
+                <em>No available mentors</em>
+              <% else %>
+                <form method="post" action="/admin/reassign">
+                  <input type="hidden" name="mentee_username" value="<%= mentee.username %>">
+                  <select name="mentor_username">
+                    <% @available_mentors.each do |mentor| %>
+                      <option value="<%= mentor.username %>"><%= mentor.username %> (<%= mentor.mentee_count || 0 %>/<%= mentor.mentee_capacity || Setting.get("default_mentee_capacity") %>)</option>
+                    <% end %>
+                  </select>
+                  <input type="submit" value="Reassign">
+                </form>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
 
-<p><a href="/admin/dashboard">Back to Dashboard</a></p>
+  <p><a href="/admin/dashboard">Back to Dashboard</a></p>
+</div>
+
+<h2 id="footer2"> 2025 University of Steele City </h2>
+
 <%= erb :"common/footer" %>

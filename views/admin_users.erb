@@ -1,96 +1,102 @@
 <%= erb :"common/header" %>
+<link rel="stylesheet" href="/style/ausers.css">
 <title>Admin Users</title>
 
 <h2 id="header">UniConnect USC</h2>
 
-<h2>All <%= @role %>s</h2>
+<div id="box2">
+  <h1 id="title">All <%= @role %>s</h2>
 
-<% if @users.empty? %>
-  <p>No <%= @role.downcase %>s found.</p>
-<% else %>
-  <table border="1" cellpadding="6">
-    <thead>
-      <tr>
-        <th>Username</th>
-        <th>Email</th>
-        <th>Year of Study</th>
-        <th>Goals</th>
-        <th>Background</th>
-        <th>Flagged?</th>
-        <th>Flag Count</th>
-        <% if @role == "Mentor" %>
-          <th>Capacity</th>
-          <th>Current Mentees</th>
-          <th>Badge</th>
-        <% elsif @role == "Mentee" %>
-          <th>Waitlisted</th>
-        <% end %>
-      </tr>
-    </thead>
-    <tbody>
-      <% waitlist_usernames = Application.waiting_list.map(&:mentee_username).uniq %>
-      <% @users.each do |u| %>
-        <tr>
-          <td><%= u.username %></td>
-          <td><%= u.email %></td>
-          <td><%= u.year_of_study %></td>
-          <td><%= u.goals %></td>
-          <td><%= u.background %></td>
-          <td><%= FlaggedUser.flagged?(u.username)&.status == "flagged" ? "Yes" : "No" %></td>
-          <td><%= u.flag_count || 0 %></td>
-          <% if @role == "Mentor" %>
-            <td><%= u.mentee_capacity || Setting.get("default_mentee_capacity") %></td>
-            <td><%= u.mentee_count || 0 %></td>
-            <td>
-              <% if u.experienced_badge %>
-                <span title="Experienced Mentor">✅</span>
-              <% end %>
-            </td>  
-          <% elsif @role == "Mentee" %>
-            <td><%= waitlist_usernames.include?(u.username) ? "Yes" : "No" %></td>
-          <% end %>
-        </tr>
-      <% end %> 
-    </tbody>
-  </table>
-<% end %>
-
-<% if @error %>
-  <%= @error %>
-<% end %>
-
-<% if @role == "Mentor" %>
-  <hr />
-  <h3>Assign badge for experienced mentors</h3>
-  <% if @eligible_mentors.empty? %>
-    <p>No eligible mentors found.</p>
+  <% if @users.empty? %>
+    <p>No <%= @role.downcase %>s found.</p>
   <% else %>
     <table border="1" cellpadding="6">
       <thead>
         <tr>
           <th>Username</th>
           <th>Email</th>
-          <th>Year</th>
-          <th>Assign Badge</th>
+          <th>Year of Study</th>
+          <th>Goals</th>
+          <th>Background</th>
+          <th>Flagged?</th>
+          <th>Flag Count</th>
+          <% if @role == "Mentor" %>
+            <th>Capacity</th>
+            <th>Current Mentees</th>
+            <th>Badge</th>
+          <% elsif @role == "Mentee" %>
+            <th>Waitlisted</th>
+          <% end %>
         </tr>
       </thead>
       <tbody>
-        <% @eligible_mentors.each do |mentor| %>
+        <% waitlist_usernames = Application.waiting_list.map(&:mentee_username).uniq %>
+        <% @users.each do |u| %>
           <tr>
-            <td><%= mentor.username %></td>
-            <td><%= mentor.email %></td>
-            <td><%= mentor.year_of_study %></td>
-            <td>
-              <form method="post" action="/admin/users/mentors/<%= mentor.username %>/badge">
-                <input type="submit" value="Assign Badge" />
-              </form>
-            </td>
+            <td><%= u.username %></td>
+            <td><%= u.email %></td>
+            <td><%= u.year_of_study %></td>
+            <td><%= u.goals %></td>
+            <td><%= u.background %></td>
+            <td><%= FlaggedUser.flagged?(u.username)&.status == "flagged" ? "Yes" : "No" %></td>
+            <td><%= u.flag_count || 0 %></td>
+            <% if @role == "Mentor" %>
+              <td><%= u.mentee_capacity || Setting.get("default_mentee_capacity") %></td>
+              <td><%= u.mentee_count || 0 %></td>
+              <td>
+                <% if u.experienced_badge %>
+                  <span title="Experienced Mentor">✅</span>
+                <% end %>
+              </td>  
+            <% elsif @role == "Mentee" %>
+              <td><%= waitlist_usernames.include?(u.username) ? "Yes" : "No" %></td>
+            <% end %>
           </tr>
-        <% end %>
+        <% end %> 
       </tbody>
     </table>
   <% end %>
-<% end %>    
 
-<p><a href="/admin/dashboard">Back to Dashboard</a></p>
+  <% if @error %>
+    <%= @error %>
+  <% end %>
+
+  <% if @role == "Mentor" %>
+    <hr />
+    <h3>Assign badge for experienced mentors</h3>
+    <% if @eligible_mentors.empty? %>
+      <p>No eligible mentors found.</p>
+    <% else %>
+      <table border="1" cellpadding="6">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Year</th>
+            <th>Assign Badge</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @eligible_mentors.each do |mentor| %>
+            <tr>
+              <td><%= mentor.username %></td>
+              <td><%= mentor.email %></td>
+              <td><%= mentor.year_of_study %></td>
+              <td>
+                <form method="post" action="/admin/users/mentors/<%= mentor.username %>/badge">
+                  <input type="submit" value="Assign Badge" />
+                </form>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% end %>    
+
+  <p><a href="/admin/dashboard">Back to Dashboard</a></p>
+</div>
+
+<h2 id = "footer2"> 2025 University of Steele City </h2>
+
 <%= erb :"common/footer" %>
