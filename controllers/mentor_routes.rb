@@ -49,6 +49,8 @@ end
 get "/mentee/waiting-list" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
 
+  Application.auto_move_to_waitlist
+  
   @mentor = User.where(username: session[:username]).first
   @mentee_count = @mentor&.mentee_count.to_i
   @max_capacity = @mentor&.mentee_capacity || Setting.get("default_mentee_capacity").to_i

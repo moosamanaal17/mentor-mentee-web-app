@@ -88,6 +88,9 @@ end
 
 get "/admin/users/mentees" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+  
+  Application.auto_move_to_waitlist
+
   @role = "Mentee"
   @users = User.where(role: "Mentee", verified: true).all
   @eligible_mentors = []
@@ -198,6 +201,8 @@ end
 
 get "/admin/reassign" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+
+  Application.auto_move_to_waitlist
 
   matched_mentees = Match.select(:mentee_username)
   @unmatched_mentees = User.where(role: "Mentee", verified: true).exclude(username: matched_mentees)

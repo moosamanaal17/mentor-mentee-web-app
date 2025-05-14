@@ -40,17 +40,23 @@ class Application < Sequel::Model
   end
 
   def self.waiting_list 
-    one_week_ago = Time.now - 7 * 24 * 60 * 60
-    
-    stale_applications = where(status: "pending")
-            .where { created_at < one_week_ago }
-            .exclude(mentor_username: "none")
-    
-    direct_waitlist = where(status: "waiting")
-
-    stale_applications.union(direct_waitlist)
+    where(status: "waiting")
   end
   
+  def self.auto_move_to_waitlist
+    one_week_ago = Date.today - 7
+    return if User.available_mentors.empty?
+
+    stale_apps = where(status: "pending")
+      .where { created_at < one_week_ago }
+      .exclude(mentor_username: "none")
+
+    stale_apps.each do |app|
+      app.update(status: "waiting", mentor_username: "none")
+    end
+  end
+
+
   def self.unavailable_notifications(mentee_username)
     full_mentor_usernames = []
     applications = where(mentee_username: mentee_username, status: "pending").all
