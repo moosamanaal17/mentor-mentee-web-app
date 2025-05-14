@@ -1,32 +1,37 @@
 <%= erb :"common/header" %>
 <title>Admin Signup</title>
+<link rel="stylesheet" href="/style/asign.css">
 
 <h2 id="header">UniConnect USC</h2>
 
-<h1>Create new Admin</h1>
+<div id="box">
+  <h1 id="title">Create new Admin</h1>
 
-<% if @error %>
-  <p style="color:red"><%= @error %></p>
-<% elsif @message %>
-  <p style="color:green"><%= @message %></p>
-<% end %>
+  <% if @error %>
+    <p style="color:red"><%= @error %></p>
+  <% elsif @message %>
+    <p style="color:green"><%= @message %></p>
+  <% end %>
 
-<form action="/admin_signup" method="post">
-  <p>Email: <br />
-    <input type="email" name="email" required />
-  </p>
+  <form action="/admin_signup" method="post">
+    <p>Email: <br />
+      <input type="email" name="email" required />
+    </p>
 
-  <p>Password:<br />
-    <input type="password" name="password" required />
-  </p>
+    <p>Password:<br />
+      <input type="password" name="password" required />
+    </p>
 
-  <p>Confirm Password:<br />
-    <input type="password" name="confirm_password" required />
-  </p>
+    <p>Confirm Password:<br />
+      <input type="password" name="confirm_password" required />
+    </p>
 
-  <p><input type="submit" value="Create Admin Account" /></p>
-</form>  
+    <p><input type="submit" value="Create Admin Account" /></p>
+  </form>  
 
-<p><a href="/admin/dashboard">Back to dashboard</a></p>
+  <p><a href="/admin/dashboard">Back to dashboard</a></p>
+</div>
+
+<h2 id = "footer2"> 2025 University of Steele City </h2>
   
 <%= erb :"common/footer" %>
