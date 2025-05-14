@@ -1,41 +1,53 @@
 <%= erb :"common/header" %>
-<h2>Pending Withdrawal Requests</h2>
+<title>Admin Withdrawals</title>
+<link rel="stylesheet" href="/style/small.css">
 
-<% if @withdrawals.nil? || @withdrawals.empty? %>
-  <p>No withdrawal request at the moment</p>
-<% else %>
-  <table border="1" cellpadding="6">
-    <thead>
-      <tr>
-        <th>Withdrawal Requester</th>
-        <th>Target</th>
-        <th>Role</th>
-        <th>Justification</th>
-        <th>Submitted</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @withdrawals.each do |req| %>
+<h2 id="header">UniConnect USC</h2>
+
+<div id="box2"
+  <h2 id="title">Pending Withdrawal Requests</h2>
+
+  <% if @withdrawals.nil? || @withdrawals.empty? %>
+    <p>No withdrawal request at the moment</p>
+  <% else %>
+    <table border="1" cellpadding="6">
+      <thead>
         <tr>
-          <td><%= req.requester %></td>
-          <td><%= req.target %></td>
-          <td><%= req.role %></td>
-          <td><%= req.justification %></td>
-          <td><%= req.created_at.strftime("%d %b %Y") %></td>
-          <td>
-            <form method="post" action="/admin/withdrawals/<%= req.id %>/approve" style="display:inline;">
-              <input type="submit" value="Approve" />
-            </form>
-            <form method="post" action="/admin/withdrawals/<%= req.id %>/deny" style="display:inline;">
-              <input type="submit" value="Deny" />
-            </form>
-          </td>
-        </tr>  
-      <% end %>
-    </tbody>
-  </table>
-<% end %>
+          <th>Withdrawal Requester</th>
+          <th>Target</th>
+          <th>Role</th>
+          <th>Justification</th>
+          <th>Submitted</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @withdrawals.each do |req| %>
+          <tr>
+            <td><%= req.requester %></td>
+            <td><%= req.target %></td>
+            <td><%= req.role %></td>
+            <td><%= req.justification %></td>
+            <td><%= req.created_at.strftime("%d %b %Y") %></td>
+            <td>
+              <form method="post" action="/admin/withdrawals/<%= req.id %>/approve" style="display:inline;">
+                <input type="submit" value="Approve" />
+              </form>
+              <form method="post" action="/admin/withdrawals/<%= req.id %>/deny" style="display:inline;">
+                <input type="submit" value="Deny" />
+              </form>
+            </td>
+          </tr>  
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
 
-<p><a href="/admin/dashboard">Back to Admin Dashboard</a></p>
+  <hr />
+
+  <p><a href="/admin/dashboard">Back to Admin Dashboard</a></p>
+</div>
+
+<h2 id = "footer2"> 2025 University of Steele City </h2>
+
 <%= erb :"common/footer" %>

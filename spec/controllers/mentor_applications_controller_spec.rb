@@ -206,14 +206,14 @@ RSpec.describe "mentor applications controllers" do
     context "when logged in as Mentor with valid report values" do
       it "creates a new report and redirects to mentor applications path" do
         reported_username = "mentee"
-        post "/mentor/report/#{reported_username}", {},
+        post "/mentor/report/#{reported_username}", {reason: "reason"},
           { "rack.session" => { logged_in: true, role: "Mentor", username: "mentor" } }
         report = Report.where(reported_user: reported_username).first
         
         expect(report.reporter).to eq("mentor")
         expect(report.reported_user).to eq("mentee")
         expect(report.role).to eq("Mentee")
-        expect(report.reason).to eq("Reported by Mentor")
+        expect(report.reason).to eq("reason")
         expect(last_response).to be_redirect
         expect(last_response.location).to include("/mentor/applications")
       end

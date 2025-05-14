@@ -1,36 +1,44 @@
 <%= erb :"common/header" %>
+<title>Admin Archives</title>
+<link rel="stylesheet" href="/style/aarchives.css">
 
-<h2>Archived Users</h2>
+<h2 id="header">UniConnect USC</h2>
 
-<% if @archived_users.empty? %>
-  <p>No archived users found.</p>
-<% else %>
-  <table border="1" cellpadding="6">
-    <thead>
-      <tr>
-        <th>Username</th>
-        <th>Email</th>
-        <th>Role</th>
-        <th>Deleted By</th>
-        <th>Reason</th>
-        <th>Deleted At</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @archived_users.each do |u| %>
+<div id="box2">
+  <h2 id="title">Archived Users</h2>
+
+  <% if @archived_users.empty? %>
+    <p>No archived users found.</p>
+  <% else %>
+    <table border="1" cellpadding="6">
+      <thead>
         <tr>
-          <td><%= u.username %></td>  
-          <td><%= u.email %></td>
-          <td><%= u.role %></td>
-          <td><%= u.deleted_by %></td>
-          <td><%= u.reason %></td>
-          <td><%= u.deleted_at.strftime("%d %b %Y %H:%M") %></td>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Deleted By</th>
+          <th>Reason</th>
+          <th>Deleted At</th>
         </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% end %>
+      </thead>
+      <tbody>
+        <% @archived_users.each do |u| %>
+          <tr>
+            <td><%= u.username %></td>  
+            <td><%= u.email %></td>
+            <td><%= u.role %></td>
+            <td><%= u.deleted_by %></td>
+            <td><%= u.reason %></td>
+            <td><%= u.deleted_at.strftime("%d %b %Y %H:%M") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
 
-<p><a href="/admin/dashboard">Back to Dashboard</a></p>
+  <p><a href="/admin/dashboard">Back to Dashboard</a></p>
+</div>
+
+<h2 id = "footer2"> 2025 University of Steele City </h2>
 
 <%= erb :"common/footer" %>

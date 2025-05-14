@@ -1,0 +1,47 @@
+#box2 {
+  color: grey;
+  padding: 30px 10px 5px 10px;
+  margin: 3% 10% 0.5% 10%;
+  border-radius: 10px;
+  text-align: center;
+}
+
+#container {
+  text-align: center;
+}
+
+#dashBubble {
+  margin: 1% 1% 1% 1%;
+  background-color: #dae4f9;
+  border-radius: 10px;
+  padding: 10px 0 10px 0;
+  text-align: center;
+  display: inline-block;
+  width: 45%;
+  vertical-align: top;
+  box-sizing: border-box;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  background-color: #fff;
+  box-shadow: 0 0 8px rgba(0,0,0,0.05);
+}
+
+thead {
+  background-color: #a8bce4;
+  color: white;
+}
+
+th, td {
+  text-align: center;
+  padding: 10px;
+  border: 1px solid #ddd;
+}
+
+tr:nth-child(even) {
+  background-color: #f2f2f2;
+}
