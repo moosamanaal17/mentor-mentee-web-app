@@ -75,6 +75,7 @@ input[type="submit"]:hover {
 }
 
 input[type="text"],
+input[type="email"],
 input[type="password"] {
   padding: 0.5rem;
   border: 1px solid #D1D5DB;

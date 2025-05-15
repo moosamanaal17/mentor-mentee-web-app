@@ -8,7 +8,7 @@
 
 <form method="post" action="<%= request.path%>">
   <label>Justification (required):</label><br>
-  <textarea name="justification" rows="4" cols="50"></textarea><br><br>
+  <textarea name="justification" rows="4" cols="50" required></textarea><br><br>
   <input type="hidden" name="mentor_username" value="<%= @match&.mentor_username || @mentee_username %>" />
   <input type="submit" value="Submit Withdrawal Request" />
 </form>

@@ -11,6 +11,25 @@
   </div>
 <% end %>
 
+<% if session["withdrawal_status_#{session[:username]}"] %>
+  <div style="color: green; border: 1px solid green; padding: 1em;">
+    <strong>Your withdrawal request was <%= session["withdrawal_status_#{session[:username]}"] %>.</strong>
+  </div>
+  <% session.delete("withdrawal_status_#{session[:username]}") %>
+<% end %>
+
+<% @incoming_withdrawals = Withdrawal.where(target: session[:username], role: "Mentee", status: "pending").all %>
+<% if @incoming_withdrawals.any? %>
+  <div style"color:red; border:1px solid red; padding:1em;" >
+    <strong>⚠ You have withdrawal request from mentees:</strong>
+    <ul>
+      <% @incoming_withdrawals.each do |req| %>
+        <li><strong><%= req.requester %></strong>: <%= req.justification %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+  
 <div id="box">
   <h1 id="title">Welcome, Mentor!</h1>
 
@@ -35,6 +54,5 @@
   <p><a href="/logout">Logout</a></p>
 </div>
 
-<h2 id = "footer"> 2025 University of Steele City </h2>
-
+<h4 id = "footer"> ©2025 University of Steele City </h4>
 <%= erb :"common/footer" %>

@@ -5,28 +5,50 @@
 
 <h1>Create new Admin</h1>
 
-<% if @error %>
-  <p style="color:red"><%= @error %></p>
-<% elsif @message %>
+<% if @message %>
   <p style="color:green"><%= @message %></p>
+<% elsif @admin && @admin.errors.any? %>
+  <div class="errors">
+    <strong>Please fix the following:</strong>
+    <ul>
+      <% @admin.errors.full_messages.each do |error| %>
+        <li><%= error %></li>
+      <% end %>
+    </ul>
+  </div>
 <% end %>
 
 <form action="/admin_signup" method="post">
   <p>Email: <br />
-    <input type="email" name="email" required />
+    <input type="email" name="email" value="<%= h @admin&.email %>" required />
+    <% if @admin && @admin.errors.include?("email") %>
+      <% @admin.errors["email"].each do |error| %>
+        <p style="color:red">Email <%= error %></p>
+      <% end %>
+    <% end %>
   </p>
 
-  <p>Password:<br />
+  <p>Password: <br />
     <input type="password" name="password" required />
   </p>
 
-  <p>Confirm Password:<br />
+  <p>Confirm Password: <br />
     <input type="password" name="confirm_password" required />
+    <% if @admin && @admin.errors.include?("password") %>
+      <% @admin.errors["password"].each do |error| %>
+        <p style="color:red">Password <%= error %></p>
+      <% end %>
+    <% end %>
+    <% if @admin && @admin.errors.include?("confirm_password") %>
+      <% @admin.errors["confirm_password"].each do |error| %>
+        <p style="color:red">Confirm Password <%= error %></p>
+      <% end %>
+    <% end %>
   </p>
 
   <p><input type="submit" value="Create Admin Account" /></p>
 </form>  
 
 <p><a href="/admin/dashboard">Back to dashboard</a></p>
-  
+<h4 id = "footer"> ©2025 University of Steele City </h4>
 <%= erb :"common/footer" %>

@@ -14,7 +14,9 @@ CREATE TABLE users (
   data_crypt BLOB NOT NULL,
   mentee_count INTEGER DEFAULT 0,
   mentee_capacity INTEGER,
-  experienced_badge BOOLEAN DEFAULT FALSE
+  experienced_badge BOOLEAN DEFAULT FALSE,
+  first_name TEXT,
+  last_name TEXT
 );
 
 CREATE TABLE applications (

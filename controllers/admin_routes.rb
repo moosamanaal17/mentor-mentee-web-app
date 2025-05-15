@@ -6,14 +6,12 @@ end
 post "/admin_signup" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
 
-  admin = User.new
-  if admin.create_admin(params)
-    @message = "New admin created successfully. Username is #{admin.username}"
-  else 
-    @error = "Failed to create an Admin: " + admin.errors.full_messages.join(", ")
+  @admin = User.new
+  if @admin.create_admin(params)
+    @message = "New admin created successfully. Username is #{@admin.username}"
   end
-  
-  erb :admin_signup
+
+  erb :admin_signup 
 end 
 
 get "/admin/dashboard" do
@@ -37,12 +35,21 @@ get "/admin/withdrawals" do
 end
 
 post "/admin/withdrawals/:id/approve" do
-  Withdrawal.approve(params[:id])
+  withdrawal = Withdrawal.approve(params[:id])
+  if withdrawal
+    Withdrawal.approve(params[:id])
+    session["withdrawal_status_#{withdrawal.requester}"] = "approved"
+  end
   redirect "/admin/withdrawals"
 end
 
 post "/admin/withdrawals/:id/deny" do
-  Withdrawal.deny(params[:id])
+  withdrawal = Withdrawal.deny(params[:id])
+  if withdrawal
+    Withdrawal.deny(params[:id])
+    session["withdrawal_status_#{withdrawal.requester}"] = "denied"
+  end
+
   redirect "/admin/withdrawals"
 end
 
