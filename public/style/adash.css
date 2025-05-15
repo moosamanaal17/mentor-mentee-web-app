@@ -35,6 +35,20 @@
   justify-content: space-between;
 }
 
+.flag-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 0.5em;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  padding-left: 0;
+}
+
+.flag-actions form {
+  display: inline-block;
+}
+
+
 table {
   width: 100%;
   border-collapse: collapse;

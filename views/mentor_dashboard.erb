@@ -2,32 +2,34 @@
 <title>Mentor Dashboard</title>
 <h2 id="header">UniConnect USC</h2>
 
-<% flagged = FlaggedUser.flagged?(session[:username]) %>
-<% if flagged && flagged.status == "flagged" %>
-  <div style"color:red; border:1px solid red; padding:1em;" >
-    <strong>⚠ You have been flagged by an admin.</strong><br/>
-    Reason: <%= flagged.reason %>
-  </div>
-<% end %>
+<div class="alert-wrapper">
+  <% flagged = FlaggedUser.flagged?(session[:username]) %>
+  <% if flagged && flagged.status == "flagged" %>
+    <div style="color:red; text-align: center;" >
+      <strong>⚠ You have been flagged by an admin.</strong><br/>
+      Reason: <%= flagged.reason %>
+    </div>
+  <% end %>
 
-<% if session["withdrawal_status_#{session[:username]}"] %>
-  <div style="color: green; border: 1px solid green; padding: 1em;">
-    <strong>Your withdrawal request was <%= session["withdrawal_status_#{session[:username]}"] %>.</strong>
-  </div>
-  <% session.delete("withdrawal_status_#{session[:username]}") %>
-<% end %>
+  <% if session["withdrawal_status_#{session[:username]}"] %>
+    <div style="color: green; border: 1px solid green; padding: 1em;">
+      <strong>Your withdrawal request was <%= session["withdrawal_status_#{session[:username]}"] %>.</strong>
+    </div>
+    <% session.delete("withdrawal_status_#{session[:username]}") %>
+  <% end %>
 
-<% @incoming_withdrawals = Withdrawal.where(target: session[:username], role: "Mentee", status: "pending").all %>
-<% if @incoming_withdrawals.any? %>
-  <div style"color:red; border:1px solid red; padding:1em;" >
-    <strong>⚠ You have withdrawal request from mentees:</strong>
-    <ul>
-      <% @incoming_withdrawals.each do |req| %>
-        <li><strong><%= req.requester %></strong>: <%= req.justification %></li>
-      <% end %>
-    </ul>
-  </div>
-<% end %>
+  <% @incoming_withdrawals = Withdrawal.where(target: session[:username], role: "Mentee", status: "pending").all %>
+  <% if @incoming_withdrawals.any? %>
+    <div style"color:red; border:1px solid red; padding:1em;" >
+      <strong>⚠ You have withdrawal request from mentees:</strong>
+      <ul>
+        <% @incoming_withdrawals.each do |req| %>
+          <li><strong><%= req.requester %></strong>: <%= req.justification %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</div>
   
 <div id="box">
   <h1 id="title">Welcome, Mentor!</h1>

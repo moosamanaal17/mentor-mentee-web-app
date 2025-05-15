@@ -18,14 +18,18 @@
       <strong>Reported User:</strong> <%= username %><br/>
       <strong>Role:</strong> <%= reports.first.role %><br/>
       <strong>Reports:</strong>
-      <ul>
+      <ul class="report_list">
         <% reports.each do |r| %>
-          <li><strong><%= r.reporter %>:</strong> <%= r.reason %> (<%= r.created_at.strftime("%d %b %Y") %>)</li>
-          <form method="post" action="/admin/ignore">
-            <input type="hidden" name="reporter" value="<%= r.reporter %>">
-            <input type="hidden" name="reported_user" value="<%= r.reported_user %>">
-            <input type="submit" value="Ignore Report" />
-          </form>
+          <li class="report_item">
+            <div class="report_text">
+              <strong><%= r.reporter %>:</strong> <%= r.reason %> (<%= r.created_at.strftime("%d %b %Y") %>)</li>
+            </div>
+            <form method="post" action="/admin/ignore" class="inline_form">
+              <input type="hidden" name="reporter" value="<%= r.reporter %>">
+              <input type="hidden" name="reported_user" value="<%= r.reported_user %>">
+              <input type="submit" value="Ignore Report" />
+            </form>
+          </li>
         <% end %>
       </ul>
 

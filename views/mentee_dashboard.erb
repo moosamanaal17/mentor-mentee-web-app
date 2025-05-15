@@ -8,7 +8,7 @@
 
   <% flagged = FlaggedUser.flagged?(session[:username]) %>
   <% if flagged && flagged.status == "flagged" %>
-    <div style"color:red; border:1px solid red; padding:1em;" >
+    <div style="color:red; text-align: center;" >
       <strong>⚠ You have been flagged by an admin.</strong><br/>
       Reason: <%= flagged.reason %>
     </div>

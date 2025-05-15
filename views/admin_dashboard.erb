@@ -67,12 +67,15 @@
           <% flagged.each do |f| %>
             <li>
               <strong><%= f.username %></strong>: <%= f. reason %>
-              <form method="post" action="/admin/unflag/<%= f.username %>" >
-                <input type="submit" value="Unflag" />
-              </form>
-              <form method="post" action="/admin/delete_user/<%= f.username %>" onsubmit="return confirm('Are you sure you want to permanently delete this user?');">
-                <input type="submit" value="Delete User"/>
-              </form>
+              <div class="flag-actions">
+                <form method="post" action="/admin/unflag/<%= f.username %>" >
+                  <input type="submit" value="Unflag" />
+                </form>
+                <form method="post" action="/admin/delete_user/<%= f.username %>" onsubmit="return confirm('Are you sure you want to permanently delete this user?');">
+                  <input type="submit" value="Delete User"/>
+                </form>
+              </div>
+              <hr>
             </li>
           <% end %>
         </ul>

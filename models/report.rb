@@ -6,7 +6,8 @@ class Report < Sequel::Model(:reports)
       reporter: reporter,
       reported_user: reported_user.to_s.strip,
       role: role,
-      reason: reason
+      reason: reason,
+      created_at: Time.now
     )
   end
 
