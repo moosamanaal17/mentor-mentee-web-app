@@ -1,16 +1,16 @@
-<%= erb :"common/header" %>
+<%= erb :"common/header" %> <!-- Include shared header -->
 <link rel="stylesheet" href="/style/ausers.css">
 <title>Admin Users</title>
 
 <h2 id="header">UniConnect USC</h2>
 
 <div id="box2">
-  <h1 id="title">All <%= @role %>s</h2>
+  <h1 id="title">All <%= @role %>s</h1> <!-- Page heading based on role -->
 
-  <% if @users.empty? %>
+  <% if @users.empty? %> <!-- Show message if no users found -->
     <p>No <%= @role.downcase %>s found.</p>
   <% else %>
-    <table border="1" cellpadding="6">
+    <table border="1" cellpadding="6"> <!-- Display user details in table -->
       <thead>
         <tr>
           <th>Username</th>
@@ -20,36 +20,36 @@
           <th>Background</th>
           <th>Flagged?</th>
           <th>Flag Count</th>
-          <% if @role == "Mentor" %>
+          <% if @role == "Mentor" %> <!-- Extra columns for mentors -->
             <th>Capacity</th>
             <th>Current Mentees</th>
             <th>Badge</th>
-          <% elsif @role == "Mentee" %>
+          <% elsif @role == "Mentee" %> <!-- Extra column for mentees -->
             <th>Waitlisted</th>
           <% end %>
         </tr>
       </thead>
       <tbody>
-        <% waitlist_usernames = Application.waiting_list.map(&:mentee_username).uniq %>
-        <% @users.each do |u| %>
+        <% waitlist_usernames = Application.waiting_list.map(&:mentee_username).uniq %> <!-- Get waitlisted mentees -->
+        <% @users.each do |u| %> <!-- Iterate over users -->
           <tr>
             <td><%= u.username %></td>
             <td><%= u.email %></td>
             <td><%= u.year_of_study %></td>
             <td><%= u.goals %></td>
             <td><%= u.background %></td>
-            <td><%= FlaggedUser.flagged?(u.username)&.status == "flagged" ? "Yes" : "No" %></td>
-            <td><%= u.flag_count || 0 %></td>
+            <td><%= FlaggedUser.flagged?(u.username)&.status == "flagged" ? "Yes" : "No" %></td> <!-- Flag status -->
+            <td><%= u.flag_count || 0 %></td> <!-- Number of flags -->
             <% if @role == "Mentor" %>
-              <td><%= u.mentee_capacity || Setting.get("default_mentee_capacity") %></td>
+              <td><%= u.mentee_capacity || Setting.get("default_mentee_capacity") %></td> <!-- Capacity fallback -->
               <td><%= u.mentee_count || 0 %></td>
               <td>
-                <% if u.experienced_badge %>
+                <% if u.experienced_badge %> <!-- Show badge if awarded -->
                   <span title="Experienced Mentor">✅</span>
                 <% end %>
               </td>  
             <% elsif @role == "Mentee" %>
-              <td><%= waitlist_usernames.include?(u.username) ? "Yes" : "No" %></td>
+              <td><%= waitlist_usernames.include?(u.username) ? "Yes" : "No" %></td> <!-- Waitlist status -->
             <% end %>
           </tr>
         <% end %> 
@@ -57,11 +57,11 @@
     </table>
   <% end %>
 
-  <% if @error %>
+  <% if @error %> <!-- Display any error messages -->
     <%= @error %>
   <% end %>
 
-  <% if @role == "Mentor" %>
+  <% if @role == "Mentor" %> <!-- Badge assignment for eligible mentors -->
     <hr />
     <h3>Assign badge for experienced mentors</h3>
     <% if @eligible_mentors.empty? %>
@@ -84,7 +84,7 @@
               <td><%= mentor.year_of_study %></td>
               <td>
                 <form method="post" action="/admin/users/mentors/<%= mentor.username %>/badge">
-                  <input type="submit" value="Assign Badge" />
+                  <input type="submit" value="Assign Badge" /> <!-- Submit badge assignment -->
                 </form>
               </td>
             </tr>
@@ -94,7 +94,7 @@
     <% end %>
   <% end %>    
 
-  <p><a href="/admin/dashboard">Back to Dashboard</a></p>
+  <p><a href="/admin/dashboard">Back to Dashboard</a></p> <!-- Link to admin dashboard -->
 </div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Include shared footer -->

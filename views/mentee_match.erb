@@ -1,45 +1,54 @@
-<%= erb :"common/header" %>
+<%= erb :"common/header" %> <!-- Render common header -->
 <title>Mentee Matches</title>
-<link rel="stylesheet" href="/style/matches.css">
+<link rel="stylesheet" href="/style/matches.css"> <!-- Link to CSS for matches page -->
 
 <h2 id="header">UniConnect USC</h2>
 
 <div id="box2">
   <h1 id="title">Your assigned mentors</h1>
-  <% if @match && @mentor%>
-    <% if @mentor.profile_pic %>
-        <p><img src="<%= @mentor.profile_pic %>" alt="Mentor Picture" style="max-width:200px"/></p>
-      <% end %>
-    <% if @mentor.experienced_badge %>
+  
+  <% if @match && @mentor %> <!-- Check if mentee has a match and mentor assigned -->
+    
+    <% if @mentor.profile_pic %> <!-- Show mentor's profile picture if present -->
+      <p><img src="<%= @mentor.profile_pic %>" alt="Mentor Picture" style="max-width:200px"/></p>
+    <% end %>
+    
+    <% if @mentor.experienced_badge %> <!-- Show experienced badge if mentor has one -->
       <img src="/images/badge.png" alt="Experienced Mentor Badge" width="50" height="50" />
     <% end %>
+    
+    <!-- Display mentor's details -->
     <p><strong>Username:</strong> <%= @mentor.username %></p>
     <p><strong>Full Name:</strong> <%= @mentor.first_name %> <%= @mentor.last_name %></p>
-    <p><strong>Email:</strong> <%= @mentor.email%></p>
+    <p><strong>Email:</strong> <%= @mentor.email %></p>
     <p><strong>Year of Study:</strong> <%= @mentor.year_of_study %></p>
     <p><strong>Background:</strong> <%= @mentor.background || "N/A" %></p>
     <p><strong>Goals:</strong> <%= @mentor.goals || "N/A" %></p>
-    
 
-    <% your_request = Withdrawal.where(
-      requester: session[:username],
-      target: @mentor.username,
-      status: "pending"
-    ).first %>
+    <% 
+      # Check if user has already requested withdrawal from this mentor
+      your_request = Withdrawal.where(
+        requester: session[:username],
+        target: @mentor.username,
+        status: "pending"
+      ).first 
+    %>
 
-  <% if your_request %>
-    <p style="color:orange;"><strong>You have requested to withdraw from this mentor.</strong></p>
-  <% else %>
-    <form method="get" action="/mentee/withdraw">
-      <input type="submit" value="Request Withdrawal from Mentor" />
-    </form>
-  <% end %>
-  <% elsif @match.nil? %>
+    <% if your_request %> <!-- Inform user if withdrawal request is pending -->
+      <p style="color:orange;"><strong>You have requested to withdraw from this mentor.</strong></p>
+    <% else %> <!-- Show withdrawal request button if none pending -->
+      <form method="get" action="/mentee/withdraw">
+        <input type="submit" value="Request Withdrawal from Mentor" />
+      </form>
+    <% end %>
+
+  <% elsif @match.nil? %> <!-- If no match assigned -->
     <p>You have not been matched with a mentor yet.</p>
-  <% else %>
+  <% else %> <!-- If unmatched by admin -->
     <p style="color:red;">You were unmatched by an admin</p>
   <% end %>
-  <p><a href="/mentee/dashboard">Back</a></p>
+
+  <p><a href="/mentee/dashboard">Back</a></p> <!-- Link back to mentee dashboard -->
 </div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Render common footer -->

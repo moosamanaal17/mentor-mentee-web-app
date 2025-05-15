@@ -1,4 +1,5 @@
-<%= erb :"common/header" %>
+<%= erb :"common/header" %> <!-- Includes shared header -->
+
 <title>Admin Reports</title>
 <link rel="stylesheet" href="/style/awith.css">
 
@@ -7,21 +8,21 @@
 <div id="box2">
   <h2 id="title">Reported Users</h2>
 
-  <% visible_report_count = 0 %>
+  <% visible_report_count = 0 %> <!-- Counter for reports shown -->
 
-  <% @reports_by_user.each do |username, reports| %>
-    <% flagged = FlaggedUser.flagged?(username) %>
-    <% next if flagged && flagged.status == "resolved" %>
+  <% @reports_by_user.each do |username, reports| %> <!-- Iterate through reported users -->
+    <% flagged = FlaggedUser.flagged?(username) %> <!-- Check if user is flagged -->
+    <% next if flagged && flagged.status == "resolved" %> <!-- Skip resolved cases -->
 
-    <% visible_report_count += 1 %>
+    <% visible_report_count += 1 %> <!-- Increment visible count -->
     <div style="border: 1px solid #ccc; margin-bottom: 1em; padding: 1em">
       <strong>Reported User:</strong> <%= username %><br/>
       <strong>Role:</strong> <%= reports.first.role %><br/>
       <strong>Reports:</strong>
       <ul>
-        <% reports.each do |r| %>
+        <% reports.each do |r| %> <!-- Display each report -->
           <li><strong><%= r.reporter %>:</strong> <%= r.reason %> (<%= r.created_at.strftime("%d %b %Y") %>)</li>
-          <form method="post" action="/admin/ignore">
+          <form method="post" action="/admin/ignore"> <!-- Option to ignore a report -->
             <input type="hidden" name="reporter" value="<%= r.reporter %>">
             <input type="hidden" name="reported_user" value="<%= r.reported_user %>">
             <input type="submit" value="Ignore Report" />
@@ -29,10 +30,10 @@
         <% end %>
       </ul>
 
-      <% if flagged && flagged.status == "flagged" %>
+      <% if flagged && flagged.status == "flagged" %> <!-- Show flagged status if applicable -->
         <p style="color:red"><strong>This user has been flagged</strong></p>
       <% else %>
-        <form method="post" action="/admin/flag/<%= username %>">
+        <form method="post" action="/admin/flag/<%= username %>"> <!-- Form to flag user -->
           <label for="reason">Admin Justification for Flagging:</label><br/>
           <textarea name="reason" rows="3" cols="50" required></textarea><br/>
           <input type="submit" value="Flag User" />
@@ -41,11 +42,11 @@
     </div>
   <% end %>
 
-  <% if visible_report_count == 0 %>
+  <% if visible_report_count == 0 %> <!-- Message if no active reports -->
     <p>No user reports submitted.</p>
   <% end %>
 
   <p><a href="/admin/dashboard">Back to Dashboard</a></p>
 </div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Includes shared footer -->

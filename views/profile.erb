@@ -1,4 +1,4 @@
-<%= erb :"common/header" %>
+<%= erb :"common/header" %> <!-- Include the shared header -->
 <title>Profile</title>
 
 <h2 id="header">UniConnect USC</h2>
@@ -8,40 +8,41 @@
 
   <br></br>
 
-  <% if @message %>
+  <% if @message %> <!-- Display a success message if one exists -->
     <p style="color:green"><%= @message %></p>
-  <% elsif @error %>
+  <% elsif @error %> <!-- Display an error message if one exists -->
     <p style="color:red"><%= @error %></p>
   <% end %>
 
-  <% if @user && @user.profile_pic %>
+  <% if @user && @user.profile_pic %> <!-- Show user's profile picture if uploaded -->
     <p><strong>Profile Picture:</strong><br />
       <img src="<%= @user.profile_pic %>" alt="Profile Picture" style="max-width:200px;" />
     </p>
   <% end %>
 
-  <% if @user.role == "Mentor" && @user.experienced_badge == true %>
+  <% if @user.role == "Mentor" && @user.experienced_badge == true %> <!-- Show badge for experienced mentors -->
     <img src="/images/badge.png" alt="Experienced Mentor Badge" width="70" height="70" />
   <% end %>
 
+  <!-- Display general user information -->
   <p><strong>Username:</strong> <%= @user.username %></p>
   <p><strong>Name:</strong> <%= @user.first_name %> <%= @user.last_name %></p>
   <p><strong>Email:</strong> <%= @user.email %></p>
   <p><strong>Role:</strong> <%= @user.role %></p>
   
-  <% if @user.role == "Mentor" && @user.role == "Mentee" %>
+  <% if @user.role == "Mentor" && @user.role == "Mentee" %> <!-- Check for users with both roles (though this condition is logically flawed – see note below) -->
     <p><strong>Year of Study:</strong> <%= @user.year_of_study %></p>
   <% end %>
 
-  <% if @user.background %>
+  <% if @user.background %> <!-- Show background if provided -->
     <p><strong>Background:</strong><br /><%= @user.background %></p>
   <% end %>
 
-  <% if @user.goals %>
+  <% if @user.goals %> <!-- Show goals if provided -->
     <p><strong>Goals:</strong><br /><%= @user.goals %></p>
   <% end %>
 
-  <% if @user.role == "Mentor" %>
+  <% if @user.role == "Mentor" %> <!-- Only mentors have mentee capacity -->
     <p><strong>Max Mentees you can Accept:</strong> <%= @user.mentee_capacity %></p>
   <% end %>
 
@@ -49,7 +50,7 @@
   <hr />
   <br></br>
 
-
+  <!-- Links for profile actions and role-based dashboard access -->
   <p><a href="/profile/edit">Edit Profile</a></p>
 
   <% if session[:role] == "Admin" %>
@@ -67,4 +68,4 @@
   <br></br>
 </div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Include the shared footer -->

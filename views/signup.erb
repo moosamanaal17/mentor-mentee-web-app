@@ -1,20 +1,22 @@
-<%= erb :"common/header" %>
+<%= erb :"common/header" %> <!-- Include the shared header -->
 <title>USC Sign Up</title>
-<link rel="stylesheet" href="style/signup.css">
+<link rel="stylesheet" href="style/signup.css"> <!-- Link to the signup-specific stylesheet -->
 
 <h2 id="header">UniConnect USC</h2>
 
 <div id="box">
   <h1 id="title">Create your profile</h1>
     
-  <form method="post" action="/signup">
+  <form method="post" action="/signup"> <!-- Form that submits data to the /signup route -->
     
     <div id="signupContainer">
-      <div id="signupBubble">
-        <% unless @error.nil? %>
+      <div id="signupBubble"> <!-- First column of the form -->
+
+        <% unless @error.nil? %> <!-- Show general error if present -->
           <p><strong class="error"><%= @error %></strong></p>
         <% end %>
 
+        <!-- Username input with validation error display -->
         <p>Username: <br />
           <input type="text" name="username" value="<%= h @user.username %>" required />
           <% if @user.errors.include?("username") %>
@@ -24,6 +26,7 @@
           <% end %>
         </p>
 
+        <!-- Email input with validation error display -->
         <p>Email: <br />
         <input type="text" name="email" value="<%= h @user.email %>" required/>
           <% if @user.errors.include?("email") %>
@@ -33,6 +36,7 @@
           <% end %>
         </p>
 
+        <!-- Password input with validation error display -->
         <p>Password: <br />
         <input type="password" name="password" required/></p>
           <% if @user.errors.include?("password") %>
@@ -41,6 +45,7 @@
             <% end %>
           <% end %>
         
+        <!-- Confirm password input with validation error display -->
         <p>Confirm Password: <br />
         <input type="password" name="confirm_password" required/></p>
           <% if @user.errors.include?("confirm_password") %>
@@ -50,7 +55,9 @@
           <% end %>
       </div>
 
-      <div id="signupBubble">
+      <div id="signupBubble"> <!-- Second column of the form -->
+
+        <!-- Dropdown for year of study -->
         <p>Year of studies: <br />
           <select id="signupDropbox" name="year_of_study" required>
             <option value="">----Select year----</option>
@@ -67,6 +74,7 @@
           <% end %>
         <% end %> 
 
+        <!-- Radio buttons for selecting role -->
         <p>Role: <br />
           <input type="radio" id="mentor" name="role" value="Mentor" <%= 'checked' if @user.role == 'Mentor' %> />
           <label for="mentor">Mentor</label>
@@ -82,6 +90,7 @@
       </div>
     </div>
 
+    <!-- Terms and conditions checkbox -->
     <p>
       <input type="checkbox" name="terms" />
       I agree to the <a href="/terms">Terms & Conditions</a>
@@ -93,14 +102,16 @@
       <% end %>
     <% end %>
 
+    <!-- Submit button -->
     <p id="submit"><input type="submit" value="Create Profile" /></p>
 
   </form>
 
   <hr />
 
+  <!-- Link to return to login page -->
   <p><a href="/login">Back to log in</a></p>
 
 </div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Include the shared footer -->

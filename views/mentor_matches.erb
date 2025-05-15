@@ -1,4 +1,4 @@
-<%= erb :"common/header" %>
+<%= erb :"common/header" %> <!-- Render common header -->
 <title>Assigned Mentees</title>
 <link rel="stylesheet" href="/style/small.css">
 
@@ -7,23 +7,23 @@
 <div id="box2">
   <h1 id="title">Your Assigned Mentees</h1>
 
-  <% if @withdrawal_alerts && @withdrawal_alerts.any? %>
+  <% if @withdrawal_alerts && @withdrawal_alerts.any? %> <!-- Show withdrawal requests if any -->
     <div style="color:red">
       <p><strong>⚠ Withdrawal Requests:</strong></p>
       <ul>
-        <% @withdrawal_alerts.each do |alert| %>
+        <% @withdrawal_alerts.each do |alert| %> <!-- List each withdrawal alert -->
           <li><%= alert[:mentee] %> has requested a withdrawal. Reason: <%= alert[:justification] %></li>
         <% end %>
       </ul>
     </div>
   <% end %>
 
-  <% if @mentees.empty? %>
+  <% if @mentees.empty? %> <!-- Show message if no mentees assigned -->
     <p>No mentees assigned yet.</p>
   <% else %>
     <ul>
-      <% @mentees.each do |mentee| %>
-          <% if mentee.profile_pic %>
+      <% @mentees.each do |mentee| %> <!-- Iterate through assigned mentees -->
+          <% if mentee.profile_pic %> <!-- Show mentee profile picture if present -->
             <img src="<%= mentee.profile_pic %>" alt="Mentee Picture" style="max-width:150px"/><br>
           <% end %>
           <p><strong>Username:</strong> <%= mentee.username %></p>
@@ -33,18 +33,18 @@
           <p><strong>Background:</strong> <%= mentee.background || "N/A" %></p>
           <p><strong>Goals:</strong> <%= mentee.goals || "N/A" %></p>
 
-          <% if @withdrawal_alerts.any? { |w| w[:mentee] == mentee.username } %>
+          <% if @withdrawal_alerts.any? { |w| w[:mentee] == mentee.username } %> <!-- Warn if withdrawal requested for this mentee -->
             <p style="color:red;"><strong>⚠ Withdrawal request received</strong></p>
           <% end %>
-          <% your_request = Withdrawal.where(
+          <% your_request = Withdrawal.where(  <!-- Check if current user requested withdrawal from this mentee -->
             requester: session[:username],
             target: mentee.username,
             status: "pending"
             ).first %>
 
-          <% if your_request %>
+          <% if your_request %> <!-- Show withdrawal request status -->
             <p style="color:orange;"><strong>⏳ You have requested to withdraw from this mentee.</strong></p>
-          <% else %>
+          <% else %> <!-- Show withdrawal request button -->
             <form method="get" action="/mentor/withdraw/<%= mentee.username %>">
               <input type="submit" value="Request Withdrawal from This Mentee" />
             </form>
@@ -56,4 +56,4 @@
   <p><a href="/mentor/dashboard">Back</a></p>  
 </div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Render common footer -->

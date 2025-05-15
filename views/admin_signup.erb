@@ -1,4 +1,5 @@
-<%= erb :"common/header" %>
+<%= erb :"common/header" %> <!-- Include shared header -->
+
 <title>Admin Signup</title>
 <link rel="stylesheet" href="/style/asign.css">
 
@@ -7,23 +8,23 @@
 <div id="box">
   <h1 id="title">Create new Admin</h1>
 
-  <% if @message %>
+  <% if @message %> <!-- Show success message -->
     <p style="color:green"><%= @message %></p>
-  <% elsif @admin && @admin.errors.any? %>
+  <% elsif @admin && @admin.errors.any? %> <!-- Display validation errors -->
     <div class="errors">
       <strong>Please fix the following:</strong>
       <ul>
-        <% @admin.errors.full_messages.each do |error| %>
+        <% @admin.errors.full_messages.each do |error| %> <!-- List all error messages -->
           <li><%= error %></li>
         <% end %>
       </ul>
     </div>
   <% end %>
 
-  <form action="/admin_signup" method="post">
+  <form action="/admin_signup" method="post"> <!-- Signup form -->
     <p>Email: <br />
       <input type="email" name="email" value="<%= h @admin&.email %>" required />
-      <% if @admin && @admin.errors.include?("email") %>
+      <% if @admin && @admin.errors.include?("email") %> <!-- Email-specific errors -->
         <% @admin.errors["email"].each do |error| %>
           <p style="color:red">Email <%= error %></p>
         <% end %>
@@ -36,12 +37,12 @@
 
     <p>Confirm Password: <br />
       <input type="password" name="confirm_password" required />
-      <% if @admin && @admin.errors.include?("password") %>
+      <% if @admin && @admin.errors.include?("password") %> <!-- Password-specific errors -->
         <% @admin.errors["password"].each do |error| %>
           <p style="color:red">Password <%= error %></p>
         <% end %>
       <% end %>
-      <% if @admin && @admin.errors.include?("confirm_password") %>
+      <% if @admin && @admin.errors.include?("confirm_password") %> <!-- Confirm password errors -->
         <% @admin.errors["confirm_password"].each do |error| %>
           <p style="color:red">Confirm Password <%= error %></p>
         <% end %>
@@ -50,12 +51,12 @@
 
     <br />
 
-    <p><input type="submit" value="Create Admin Account" /></p>
+    <p><input type="submit" value="Create Admin Account" /></p> <!-- Submit button -->
   </form>  
 
   <hr />
 
-  <p><a href="/admin/dashboard">Back to dashboard</a></p>
+  <p><a href="/admin/dashboard">Back to dashboard</a></p> <!-- Navigation link -->
 </div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Include shared footer -->

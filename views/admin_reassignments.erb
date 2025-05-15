@@ -1,4 +1,5 @@
-<%= erb :"common/header" %>
+<%= erb :"common/header" %> <!-- Includes shared header -->
+
 <title>Admin Reassignment</title>
 <link rel="stylesheet" href="/style/areas.css">
 
@@ -10,7 +11,7 @@
   <% if @matches.empty? %>
     <p>No active matches found.</p>
   <% else %>  
-    <% grouped = @matches.group_by(&:mentor_username) %>
+    <% grouped = @matches.group_by(&:mentor_username) %> <!-- Group matches by mentor -->
     <table border="1" cellpadding="6" style="border-collapse: collapse; width: 100%;">
       <thead>
         <tr>
@@ -19,7 +20,7 @@
         </tr>
       </thead>
       <tbody>
-        <% grouped.each do |mentor, match_list| %>
+        <% grouped.each do |mentor, match_list| %> <!-- Iterate through each mentor's match list -->
           <tr>
             <td><%= mentor %></td>
             <td>
@@ -32,12 +33,12 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <% match_list.each do |m| %>
+                  <% match_list.each do |m| %> <!-- Display each mentee under the mentor -->
                     <tr>
                       <td><%= m.mentee_username %></td>
                       <td><%= m.created_at.strftime("%d %b %Y") if m.created_at %></td>
                       <td>
-                        <form method="post" action="/admin/unmatch">
+                        <form method="post" action="/admin/unmatch"> <!-- Form to unmatch a mentee -->
                           <input type="hidden" name="mentee_username" value="<%=m.mentee_username %>">
                           <input type="submit" value="Unmatch" onclick="return confirm('Are you sure you want to unmatch <%= m.mentee_username %>?');">
                         </form>
@@ -70,19 +71,19 @@
         </tr>
       </thead>
       <tbody>
-        <% @unmatched_mentees.each do |mentee| %>
+        <% @unmatched_mentees.each do |mentee| %> <!-- Loop through each unmatched mentee -->
           <tr>
             <td><%= mentee.username %></td>
             <td><%= mentee.email %></td>
             <td><%= mentee.year_of_study %></td>
             <td>
-              <% if @available_mentors.nil? || @available_mentors.empty? %>
+              <% if @available_mentors.nil? || @available_mentors.empty? %> <!-- Check if mentors available -->
                 <em>No available mentors</em>
               <% else %>
-                <form method="post" action="/admin/reassign">
+                <form method="post" action="/admin/reassign"> <!-- Form to reassign mentee to a mentor -->
                   <input type="hidden" name="mentee_username" value="<%= mentee.username %>">
                   <select name="mentor_username">
-                    <% @available_mentors.each do |mentor| %>
+                    <% @available_mentors.each do |mentor| %> <!-- Dropdown of mentors with capacity info -->
                       <option value="<%= mentor.username %>">
                         <%= mentor.username %> (<%= mentor.mentee_count || 0 %>/<%= mentor.mentee_capacity || Setting.get("default_mentee_capacity") %>)
                       </option>
@@ -101,4 +102,4 @@
   <p><a href="/admin/dashboard">Back to Dashboard</a></p>
 </div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Includes shared footer -->

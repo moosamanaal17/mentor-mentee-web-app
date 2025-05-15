@@ -1,50 +1,50 @@
-<%= erb :"common/header" %>
-<title>Waiting List</title>
-<link rel="stylesheet" href="/style/small.css">
+<%= erb :"common/header" %> <!-- Include the common header -->
+<title>Waiting List</title> <!-- Set the page title -->
+<link rel="stylesheet" href="/style/small.css"> <!-- Link to page-specific stylesheet -->
 
-<h2 id="header">UniConnect USC</h2>
+<h2 id="header">UniConnect USC</h2> <!-- Main heading -->
 
 <div id="box2">
-  <h1 id="title">Mentees on Waiting List</h1>
+  <h1 id="title">Mentees on Waiting List</h1> <!-- Page title -->
 
   <% if @error %>
-    <p style="color: red;"><strong><%= @error %></strong></p>
+    <p style="color: red;"><strong><%= @error %></strong></p> <!-- Display error message if any -->
   <% end %>
 
-  <p><strong>Current Capacity:</strong> <%= @mentee_count %>/<%= @max_capacity %></p>
+  <p><strong>Current Capacity:</strong> <%= @mentee_count %>/<%= @max_capacity %></p> <!-- Show number of mentees matched -->
 
   <br />
 
   <% if @waiting_list.empty? %>
-    <p>No unmatched mentees on the waiting list.</p>
+    <p>No unmatched mentees on the waiting list.</p> <!-- Message if no one is waiting -->
     <br />
   <% else %>
     <ul>
-      <% @waiting_list.each do |app| %>
-        <% mentee = User.where(username: app.mentee_username).first %>
+      <% @waiting_list.each do |app| %> <!-- Iterate through waiting mentees -->
+        <% mentee = User.where(username: app.mentee_username).first %> <!-- Find mentee user object -->
         <li>
-          <strong>Year:</strong> <%= mentee&.year_of_study || "N/A" %><br>
-          <strong>Background:</strong> <%= mentee&.background %><br>
-          <strong>Goals:</strong> <%= mentee&.goals %><br>
-          <strong>Justification:</strong> <%= app.justification %><br>
-          <strong>Submitted:</strong> <%= app.created_at.strftime("%d %b %Y") %>   
+          <strong>Year:</strong> <%= mentee&.year_of_study || "N/A" %><br> <!-- Show mentee year -->
+          <strong>Background:</strong> <%= mentee&.background %><br> <!-- Show mentee background -->
+          <strong>Goals:</strong> <%= mentee&.goals %><br> <!-- Show mentee goals -->
+          <strong>Justification:</strong> <%= app.justification %><br> <!-- Show mentee justification -->
+          <strong>Submitted:</strong> <%= app.created_at.strftime("%d %b %Y") %> <!-- Show submission date -->
           
           <% if @at_capacity %>
-            <p>You have reached your mentee capacity.</p>
+            <p>You have reached your mentee capacity.</p> <!-- Message if mentor is at capacity -->
           <% else %>
-            <form method="post" action="/mentor/waiting-list/accept/<%= mentee.username %>">
+            <form method="post" action="/mentor/waiting-list/accept/<%= mentee.username %>"> <!-- Accept mentee form -->
               <input type="submit" value="Accept Mentee" />
             </form>
           <% end %>  
         </li>
-        <hr>
+        <hr> <!-- Divider between mentees -->
       <% end %>
     </ul>
   <% end %>
 
   <hr />
   <br />
-  <p><a href="/mentor/dashboard">Back to Dashboard</a></p>
+  <p><a href="/mentor/dashboard">Back to Dashboard</a></p> <!-- Navigation back to dashboard -->
 </div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Include the common footer -->
