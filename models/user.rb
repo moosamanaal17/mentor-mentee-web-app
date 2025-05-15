@@ -1,6 +1,10 @@
+# The User model handles sign-up, login, profile updates, encryption, admin creation,
+# and archival logic. It also manages validation and mentorship-related functionality.
+
 class User < Sequel::Model
   include Validation
 
+  # Handles user registration and validation.
   def signup(params)
     username = params.fetch("username", "").strip
     errors.add("username", "cannot be empty") if username.empty?
@@ -20,6 +24,7 @@ class User < Sequel::Model
     year_of_study = params.fetch("year_of_study", "")
     role = params.fetch("role", "")
 
+    # Enforce role-specific validation.
     if role == "Mentor" || role == "Mentee"
       errors.add("year_of_study", "must be selected") if year_of_study.empty?
 
@@ -30,54 +35,49 @@ class User < Sequel::Model
       end
     end
 
+    # Set default mentee capacity from settings if user is a mentor.
     if role == "Mentor"
       self.mentee_capacity = Setting.get("default_mentee_capacity") || 3
     end
 
     return false unless errors.empty?
 
+    # Assign validated attributes.
     self.username = username
     self.email = email
     self.role = role
     self.year_of_study = year_of_study
 
-    # Set up AES for encryption.
+    # Set up AES encryption for storing password securely.
     aes = OpenSSL::Cipher.new('AES-128-CBC').encrypt
+    self.iv = Sequel.blob(aes.random_iv) # Random initialisation vector.
+    self.salt = Sequel.blob(OpenSSL::Random.random_bytes(16)) # Salt for key derivation.
 
-    # Generate a random IV.
-    self.iv = Sequel.blob(aes.random_iv)
-
-    # Generate a random salt.
-    self.salt = Sequel.blob(OpenSSL::Random.random_bytes(16))
-
-    # Get the key from the password and salt.
+    # Derive encryption key using PBKDF2 with the password and salt.
     aes.key = OpenSSL::PKCS5.pbkdf2_hmac_sha1(password, salt, 20_000, 16)
-
     self.data_crypt = Sequel.blob(aes.update(password) + aes.final)
 
     true
   end
 
+  # Increments the count of mentees assigned to this mentor.
   def increment_mentee_count
     self.mentee_count = mentee_count.to_i + 1
     save_changes
   end
 
+  # Returns a list of mentors who are verified and have available capacity.
   def self.available_mentors(max_mentees = 3)
     mentors = User.where(role: "Mentor", verified: true).all
     mentors.select { |m| ValidationHelpers.mentor_available?(m) }
   end
 
+  # Authenticates a user by attempting to decrypt the stored password using provided input.
   def login(params)
     password = params.fetch("password", "").strip
 
-    # Set up AES for decryption.
     aes = OpenSSL::Cipher.new('AES-128-CBC').decrypt
-
-    # Set the IV.
     aes.iv = iv
-
-    # Get the key from the password and salt.
     aes.key = OpenSSL::PKCS5.pbkdf2_hmac_sha1(password, salt, 20_000, 16)
 
     begin
@@ -88,11 +88,13 @@ class User < Sequel::Model
     end
   end
 
+  # Marks the user as verified and persists the change.
   def verify
     self.verified = true
     save_changes
   end
 
+  # Creates an admin user with automatic username generation based on email.
   def create_admin(params)
     email = params.fetch("email", "").strip
     if email.empty?
@@ -122,6 +124,7 @@ class User < Sequel::Model
     end
   end
 
+  # Allows a user to update their profile details with validations and optional password change.
   def update_profile(params)
     new_username = params["username"].to_s.strip
     if !new_username.empty? && new_username != self.username && User.first(username: new_username)
@@ -141,6 +144,7 @@ class User < Sequel::Model
       end
     end
 
+    # Handles optional password update with encryption.
     new_password = params["password"].to_s.strip
     confirm_password = params["confirm_password"].to_s.strip
     if !new_password.empty?
@@ -155,9 +159,11 @@ class User < Sequel::Model
       end
     end
 
+    # Updates additional profile fields.
     self.first_name = params.fetch("first_name", "").strip
     self.last_name = params.fetch("last_name", "").strip
 
+    # Handles profile picture upload with file type and size validation.
     if params["profile_pic"]
       tempfile = params["profile_pic"][:tempfile]
       filename = params["profile_pic"][:filename].to_s.encode("UTF-8", invalid: :replace, undef: :replace, replace: "?")
@@ -172,6 +178,7 @@ class User < Sequel::Model
       self.profile_pic = "/profile_pics/#{self.username}_#{filename}"
     end
   
+    # Validates and updates mentor-specific attributes.
     if self.role == "Mentor"
       capacity = params.fetch("mentee_capacity", "").to_i
       if capacity <= 0
@@ -181,6 +188,7 @@ class User < Sequel::Model
       self.mentee_capacity = capacity
     end
     
+    # Updates background and goals for mentors and mentees.
     if self.role == "Mentor" || self.role == "Mentee"
       self.background = params.fetch("background", "")
       self.goals = params.fetch("goals", "")
@@ -190,12 +198,14 @@ class User < Sequel::Model
     errors.empty?
   end
 
+  # Increments the number of times this user has been flagged.
   def increment_flag_count
     self.flag_count ||= 0
     self.flag_count += 1
     save_changes
   end
   
+  # Archives the user by storing their information in the ArchivedUser table.
   def archive!(deleted_by:, reason:)
     ArchivedUser.create(
       username: self.username,

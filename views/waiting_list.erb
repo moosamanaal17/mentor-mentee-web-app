@@ -13,8 +13,11 @@
 
   <p><strong>Current Capacity:</strong> <%= @mentee_count %>/<%= @max_capacity %></p>
 
+  <br />
+
   <% if @waiting_list.empty? %>
     <p>No unmatched mentees on the waiting list.</p>
+    <br />
   <% else %>
     <ul>
       <% @waiting_list.each do |app| %>
@@ -39,6 +42,8 @@
     </ul>
   <% end %>
 
+  <hr />
+  <br />
   <p><a href="/mentor/dashboard">Back to Dashboard</a></p>
 </div>
 

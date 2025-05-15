@@ -3,7 +3,7 @@ get "/mentor/dashboard" do
   erb :mentor_dashboard
 end
 
-#application viewing for mentors
+# Application viewing for mentors.
 get "/mentor/applications" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
   @applications = Application.where(mentor_username: session[:username], status: "pending")
@@ -12,7 +12,7 @@ get "/mentor/applications" do
   erb :mentor_applications
 end
 
-#mentors accepting/declining an Application
+# Mentors accepting/declining an Application.
 post "/mentor/accept/:mentee_username" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
   application = Application.where(mentor_username: session[:username],
@@ -44,8 +44,6 @@ post "/mentor/report/:mentee_username" do
   end
 end
 
-##mentee == mentor??
-## variables may need to be present in both get and post
 get "/mentee/waiting-list" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
 
@@ -78,7 +76,7 @@ post "/mentor/waiting-list/accept/:mentee_username" do
   erb :waiting_list
 end
 
-#view assigned mentor (for mentor)
+# View assigned mentor (for mentor).
 get "/mentor/matches" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
 
@@ -119,4 +117,3 @@ post "/mentor/withdraw/:mentee_username" do
     erb :withdraw_request
   end
 end
-
