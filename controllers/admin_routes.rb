@@ -74,6 +74,12 @@ get "/admin/users/mentors" do
   erb :admin_users
 end
 
+get "/admin/view_admins" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+  @admins = User.where(role: "Admin").all
+  erb :admins
+end
+
 post "/admin/users/mentors/:username/badge" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
   user = User.find(username: params[:username])

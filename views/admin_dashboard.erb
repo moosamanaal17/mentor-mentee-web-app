@@ -6,15 +6,16 @@
 
 <div id="box2">
   <div id="container">
-        <h1 id="title"> Admin Dashboard: Account Management </h1>
-    <div id="dashBubble">
-
+    <h1 id="title"> Admin Dashboard: Account Management </h1>
+      
       <% if @message %>
         <p style="color:green"><%= @message %></p>
       <%elsif @error %>
         <p style="color:red"><%= @error %></p>
       <% end %>
 
+  <div class="dash-row">
+    <div id="dashBubble">
       <h2> Pending Users </h2>
       <% if @pending_users.empty? %>
         <p>No pending mentor/mentee accounts to verify. </p>
@@ -79,17 +80,16 @@
 
       <h2>Manage Reports</h2>
       <p><a href="/admin/reports">Review User Reports</a></p>
-      <p><a href="/admin/reassign">Manually Reassign Mentees</a></p>
-      <p><a href="/admin/archived_users">View Archived Users</a></p>
-    </div>
 
+      <p><a href="/admin/reassign">Manually Reassign Mentees</a></p>
+    </div>
+  </div>
+
+  <div class="dash-row">
     <div id="dashBubble">
       <h2> Create a New Admin </h2>
-      <br />
       <p><a href="/admin_signup"> Go to Admin Signup Form</a></p>
-
       <br />
-
       <h2>View Users</h2>
         <p><a href="/admin/users/mentors">All Mentors</a></p>
         <p><a href="/admin/users/mentees">All Mentees</a></p>
@@ -98,33 +98,19 @@
 
     <div id="dashBubble">
     
-      <h3>All Current Admins</h3>
-      <% admins = User.where(role: 'Admin') %>
-      <% if admins.empty? %>
-        <p>No admin accounts found.</p>
-      <% else %>
-        <table border="1" cellpadding="6">
-          <thead>
-            <tr>
-              <th>Username</th>
-              <th>Email</th>
-            </tr>
-          </thead>
-          <tbody>
-            <% @admins.each do |admin| %>  
-              <tr>
-                <td><%= admin.username %></td>
-                <td><%= admin.email %></td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      <% end %>
+      <h2>All Current Admins</h2>
+      
+      <p><a href="/admin/view_admins">View Admin List</a></p>
+
+      <br />
+      <h4>Archived Users</h4>
+      <p><a href="/admin/archived_users">View Archived Users</a></p>
 
       <p><a href="/profile">View Profile</a></p>
       <p><a href="/logout">Logout</a></p>
     </div>
   </div>
+</div>
 </div>
 
 <h4 id = "footer"> ©2025 University of Steele City </h4>

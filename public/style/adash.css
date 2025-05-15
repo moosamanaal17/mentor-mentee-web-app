@@ -7,20 +7,32 @@
 }
 
 #container {
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dash-row {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-bottom: 30px;
+  width: 100%;
+  max-width: 1000px;
 }
 
 #dashBubble {
-  margin: 1% 1% 1% 1%;
+  width: 45%;               
+  min-height: 300px;   
   background-color: #dae4f9;
   border-radius: 10px;
-  padding: 10px 0 10px 0;
+  padding: 10px;
   text-align: center;
-  display: inline-block;
-  width: 45%;
-  vertical-align: top;
   box-sizing: border-box;
   box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 table {

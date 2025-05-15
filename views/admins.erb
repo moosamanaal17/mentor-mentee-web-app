@@ -1,0 +1,34 @@
+<%= erb :"common/header" %>
+<title>All Admins</title>
+<link rel="stylesheet" href="/style/areas.css">
+
+<h2 id="header">UniConnect USC</h2>
+<div id="box2">
+  <h1 id="title">All Current Admins</h1>
+
+  <% if @admins.empty? %>
+    <p>No admin accounts found.</p>
+  <% else %>
+    <table border="1" cellpadding="6">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Email</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @admins.each do |admin| %>
+          <tr>
+            <td><%= admin.username %></td>
+            <td><%= admin.email %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+
+  <p><a href="/admin/dashboard">Back to Dashboard</a></p>
+</div>
+
+<h4 id="footer"> ©2025 University of Steele City </h4>
+<%= erb :"common/footer" %>
