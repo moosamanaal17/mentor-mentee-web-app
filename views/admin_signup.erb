@@ -7,49 +7,53 @@
 <div id="box">
   <h1 id="title">Create new Admin</h1>
 
-<% if @message %>
-  <p style="color:green"><%= @message %></p>
-<% elsif @admin && @admin.errors.any? %>
-  <div class="errors">
-    <strong>Please fix the following:</strong>
-    <ul>
-      <% @admin.errors.full_messages.each do |error| %>
-        <li><%= error %></li>
-      <% end %>
-    </ul>
-  </div>
-<% end %>
+  <% if @message %>
+    <p style="color:green"><%= @message %></p>
+  <% elsif @admin && @admin.errors.any? %>
+    <div class="errors">
+      <strong>Please fix the following:</strong>
+      <ul>
+        <% @admin.errors.full_messages.each do |error| %>
+          <li><%= error %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
 
-<form action="/admin_signup" method="post">
-  <p>Email: <br />
-    <input type="email" name="email" value="<%= h @admin&.email %>" required />
-    <% if @admin && @admin.errors.include?("email") %>
-      <% @admin.errors["email"].each do |error| %>
-        <p style="color:red">Email <%= error %></p>
+  <form action="/admin_signup" method="post">
+    <p>Email: <br />
+      <input type="email" name="email" value="<%= h @admin&.email %>" required />
+      <% if @admin && @admin.errors.include?("email") %>
+        <% @admin.errors["email"].each do |error| %>
+          <p style="color:red">Email <%= error %></p>
+        <% end %>
       <% end %>
-    <% end %>
-  </p>
+    </p>
 
-  <p>Password: <br />
-    <input type="password" name="password" required />
-  </p>
+    <p>Password: <br />
+      <input type="password" name="password" required />
+    </p>
 
-  <p>Confirm Password: <br />
-    <input type="password" name="confirm_password" required />
-    <% if @admin && @admin.errors.include?("password") %>
-      <% @admin.errors["password"].each do |error| %>
-        <p style="color:red">Password <%= error %></p>
+    <p>Confirm Password: <br />
+      <input type="password" name="confirm_password" required />
+      <% if @admin && @admin.errors.include?("password") %>
+        <% @admin.errors["password"].each do |error| %>
+          <p style="color:red">Password <%= error %></p>
+        <% end %>
       <% end %>
-    <% end %>
-    <% if @admin && @admin.errors.include?("confirm_password") %>
-      <% @admin.errors["confirm_password"].each do |error| %>
-        <p style="color:red">Confirm Password <%= error %></p>
+      <% if @admin && @admin.errors.include?("confirm_password") %>
+        <% @admin.errors["confirm_password"].each do |error| %>
+          <p style="color:red">Confirm Password <%= error %></p>
+        <% end %>
       <% end %>
-    <% end %>
-  </p>
+    </p>
+
+    <br />
 
     <p><input type="submit" value="Create Admin Account" /></p>
-</form>  
+  </form>  
+
+  <hr />
 
   <p><a href="/admin/dashboard">Back to dashboard</a></p>
 </div>

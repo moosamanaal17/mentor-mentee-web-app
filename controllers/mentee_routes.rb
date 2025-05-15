@@ -5,7 +5,7 @@ get "/mentee/dashboard" do
   erb :mentee_dashboard
 end
 
-#View available mentors (for mentees)
+# View available mentors (for mentees).
 get "/mentors" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
   
@@ -26,7 +26,7 @@ get "/mentors" do
   erb :mentors
 end
 
-#Submit mentor preferences with justification
+# Submit mentor preferences with justification.
 post "/mentors/apply/:mentor_username" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
   params["mentee_username"] = session[:username]
@@ -41,7 +41,7 @@ post "/mentors/apply/:mentor_username" do
   end
 end
 
-#reporting a mentor
+# Reporting a mentor.
 post "/mentors/report/:mentor_username" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
   
@@ -56,7 +56,7 @@ post "/mentors/report/:mentor_username" do
   end
 end
 
-#view assigned mentor (for mentee)
+# View assigned mentor (for mentee).
 get "/mentee/match" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentee"
   @match = Match.active_only.where(mentee_username: session[:username]).first

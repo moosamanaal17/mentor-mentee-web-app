@@ -1,9 +1,11 @@
 get "/admin_signup" do
+  # Only admins can access signup page; else redirect to login
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
   erb :admin_signup
 end
 
 post "/admin_signup" do
+  # Only admins can submit new admin creation
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
 
   @admin = User.new
@@ -15,6 +17,7 @@ post "/admin_signup" do
 end 
 
 get "/admin/dashboard" do
+  # Admin dashboard with pending users and verified admins
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
   @pending_users = User.where(verified: false).exclude(role: 'Admin')
   @admins = User.where(role: 'Admin', verified: true)
@@ -22,6 +25,7 @@ get "/admin/dashboard" do
 end
 
 post "/admin/verify/:username" do
+  # Verify user by username, only for admins
   redirect "/login" unless session[:role] == "Admin"
   user = User.where(username: params[:username]).first
   user.verify if user
@@ -29,12 +33,14 @@ post "/admin/verify/:username" do
 end
 
 get "/admin/withdrawals" do
+  # Show all pending withdrawal requests to admin
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
   @withdrawals = Withdrawal.pending_requests
   erb :admin_withdrawals
 end
 
 post "/admin/withdrawals/:id/approve" do
+  # Approve withdrawal request and update session status
   withdrawal = Withdrawal.approve(params[:id])
   if withdrawal
     Withdrawal.approve(params[:id])
@@ -44,6 +50,7 @@ post "/admin/withdrawals/:id/approve" do
 end
 
 post "/admin/withdrawals/:id/deny" do
+  # Deny withdrawal request and update session status
   withdrawal = Withdrawal.deny(params[:id])
   if withdrawal
     Withdrawal.deny(params[:id])
@@ -54,6 +61,7 @@ post "/admin/withdrawals/:id/deny" do
 end
 
 post "/admin/set_default_capacity" do
+  # Update default mentee capacity if positive integer
   value = params["default_capacity"].to_i
   if value > 0
     Setting.set("default_mentee_capacity", value)
@@ -62,6 +70,7 @@ post "/admin/set_default_capacity" do
 end
 
 get "/admin/users/mentors" do
+  # List verified mentors and eligible 4th year mentors without badge
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
   @role = "Mentor"
   @users = User.where(role: "Mentor", verified: true).all
@@ -75,12 +84,14 @@ get "/admin/users/mentors" do
 end
 
 get "/admin/view_admins" do
+  # Show all admins
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
   @admins = User.where(role: "Admin").all
   erb :admins
 end
 
 post "/admin/users/mentors/:username/badge" do
+  # Award experienced badge to eligible mentor, else show error
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
   user = User.find(username: params[:username])
   if user && user.role == "Mentor" && user.year_of_study == "4th year"
@@ -100,6 +111,7 @@ post "/admin/users/mentors/:username/badge" do
 end
 
 get "/admin/users/mentees" do
+  # Show verified mentees after auto-moving some to waitlist
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
   
   Application.auto_move_to_waitlist
@@ -111,12 +123,14 @@ get "/admin/users/mentees" do
 end 
 
 get "/admin/reports" do
+  # Show all pending reports
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
   @reports_by_user = Report.pending_reports
   erb :admin_reports
 end
 
 post "/admin/flag/:username" do
+  # Flag a user with reason; increment flag count if applicable
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
   user = User[params[:username]]
   if user
@@ -136,6 +150,7 @@ post "/admin/flag/:username" do
 end
 
 post "/admin/ignore" do
+  # Ignore a report by deleting it if found
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
   
   reporter = params[:reporter]
@@ -156,6 +171,7 @@ post "/admin/ignore" do
 end
 
 post "/admin/unflag/:username" do
+  # Remove flag from user if flagged
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
 
   if FlaggedUser.flagged?(params[:username])
@@ -169,6 +185,7 @@ post "/admin/unflag/:username" do
 end
 
 post "/admin/delete_user/:username" do
+  # Archive and delete user and associated data
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
 
   username = params[:username]
@@ -201,12 +218,14 @@ post "/admin/delete_user/:username" do
 end
 
 get "/admin/archived_users" do
+  # List archived users, newest first
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
   @archived_users = ArchivedUser.order(Sequel.desc(:deleted_at)).all
   erb :admin_archived_users
 end
 
 get "/admin/reassign" do
+  # Show unmatched mentees and available mentors for reassignment
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
 
   Application.auto_move_to_waitlist
@@ -221,6 +240,7 @@ get "/admin/reassign" do
 end
 
 post "/admin/reassign" do
+  # Assign mentor to mentee if valid and mentor not full
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
 
   mentee_username = params[:mentee_username]
@@ -241,6 +261,7 @@ post "/admin/reassign" do
 end
 
 post "/admin/unmatch" do
+  # Remove mentee's match and update counts and application status
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
 
   mentee_username = params[:mentee_username]

@@ -1,5 +1,5 @@
 get "/" do
-  redirect "/login" unless session[:logged_in] #redirect to login if not logged in
+  redirect "/login" unless session[:logged_in] # Redirect to login if not logged in.
   case session[:role]
   when "Admin"
     redirect "/admin/dashboard"
@@ -13,7 +13,7 @@ get "/" do
 end
 
 get "/login" do
-  redirect "/" if session[:logged_in] #if already logged in redirect to index
+  redirect "/" if session[:logged_in] # If already logged in redirect to index.
   erb :login
 end
 
@@ -41,7 +41,7 @@ post "/login" do
     end
   end
 
-  erb :login #if login fails show the log in page
+  erb :login # If login fails show the log in page.
 end
 
 get "/logout" do
@@ -65,10 +65,10 @@ post "/signup" do
     @user.role = params["role"]
     @user.verified = @user.role == "Admin"
     @user.save
-    redirect "/login" #after successful singup redirect to login page so that user can login using the credentials
+    redirect "/login" # After successful singup redirect to login page so that user can login using the credentials.
   end
 
-  erb :signup #if signup fails show signup page again
+  erb :signup # If signup fails show signup page again.
 end
 
 get "/terms" do
