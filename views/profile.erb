@@ -26,9 +26,13 @@
   <% end %>
 
   <p><strong>Username:</strong> <%= @user.username %></p>
+  <p><strong>Name:</strong> <%= @user.first_name %> <%= @user.last_name %></p>
   <p><strong>Email:</strong> <%= @user.email %></p>
   <p><strong>Role:</strong> <%= @user.role %></p>
-  <p><strong>Year of Study:</strong> <%= @user.year_of_study %></p>
+  
+  <% if @user.role == "Mentor" && @user.role == "Mentee" %>
+    <p><strong>Year of Study:</strong> <%= @user.year_of_study %></p>
+  <% end %>
 
   <% if @user.background %>
     <p><strong>Background:</strong><br /><%= @user.background %></p>
@@ -64,6 +68,5 @@
   <br></br>
 </div>
 
-<h2 id = "footer"> 2025 University of Steele City </h2>
-
+<h4 id = "footer"> ©2025 University of Steele City </h4>
 <%= erb :"common/footer" %>

@@ -97,9 +97,7 @@
     </div>
 
     <div id="dashBubble">
-      <h3>Current Matches</h3>
-      <p><a href="/admin/matches">View Mentor-Mentee Matches</a></p>
-
+    
       <h3>All Current Admins</h3>
       <% admins = User.where(role: 'Admin') %>
       <% if admins.empty? %>
@@ -123,11 +121,11 @@
         </table>
       <% end %>
 
+      <p><a href="/profile">View Profile</a></p>
       <p><a href="/logout">Logout</a></p>
     </div>
   </div>
 </div>
 
-<h2 id = "footer"> 2025 University of Steele City </h2>
-
+<h4 id = "footer"> ©2025 University of Steele City </h4>
 <%= erb :"common/footer" %>

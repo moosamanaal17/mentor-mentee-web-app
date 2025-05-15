@@ -6,14 +6,12 @@ end
 post "/admin_signup" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
 
-  admin = User.new
-  if admin.create_admin(params)
-    @message = "New admin created successfully. Username is #{admin.username}"
-  else 
-    @error = "Failed to create an Admin: " + admin.errors.full_messages.join(", ")
+  @admin = User.new
+  if @admin.create_admin(params)
+    @message = "New admin created successfully. Username is #{@admin.username}"
   end
-  
-  erb :admin_signup
+
+  erb :admin_signup 
 end 
 
 get "/admin/dashboard" do
@@ -37,12 +35,21 @@ get "/admin/withdrawals" do
 end
 
 post "/admin/withdrawals/:id/approve" do
-  Withdrawal.approve(params[:id])
+  withdrawal = Withdrawal.approve(params[:id])
+  if withdrawal
+    Withdrawal.approve(params[:id])
+    session["withdrawal_status_#{withdrawal.requester}"] = "approved"
+  end
   redirect "/admin/withdrawals"
 end
 
 post "/admin/withdrawals/:id/deny" do
-  Withdrawal.deny(params[:id])
+  withdrawal = Withdrawal.deny(params[:id])
+  if withdrawal
+    Withdrawal.deny(params[:id])
+    session["withdrawal_status_#{withdrawal.requester}"] = "denied"
+  end
+
   redirect "/admin/withdrawals"
 end
 
@@ -96,12 +103,6 @@ get "/admin/users/mentees" do
   @eligible_mentors = []
   erb :admin_users
 end 
-
-get "/admin/matches" do
-  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
-  @matches = Match.all
-  erb :admin_matches
-end
 
 get "/admin/reports" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
@@ -209,10 +210,11 @@ get "/admin/reassign" do
 
   @available_mentors = User.available_mentors
 
+  @matches = Match.active_only.all
   erb :admin_reassignments
 end
 
-post"/admin/reassign" do
+post "/admin/reassign" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
 
   mentee_username = params[:mentee_username]
@@ -227,6 +229,25 @@ post"/admin/reassign" do
     @message = "Mentee #{mentee.username} has been assigned to mentor #{mentor.username}"
   else
     @error = "Could not assign: invalid users or mentor at capacity."
+  end
+
+  redirect "/admin/reassign"
+end
+
+post "/admin/unmatch" do
+  redirect "/login" unless session[:logged_in] && session[:role] == "Admin"
+
+  mentee_username = params[:mentee_username]
+
+  match = Match.where(mentee_username: mentee_username).first
+  if match
+    mentor = User.where(username: match.mentor_username).first
+    match.delete
+    mentor.update(mentee_count: mentor.mentee_count - 1) if mentor
+    
+
+    app = Application.where(mentee_username: mentee_username, mentor_username: mentor.username).first
+    app.update(status: "unmatched_by_admin") if app
   end
 
   redirect "/admin/reassign"

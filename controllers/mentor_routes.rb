@@ -94,6 +94,12 @@ get "/mentor/matches" do
     
   @mentees = User.where(username: @matches.map { |m| m.mentee_username }).all
 
+  @withdrawal_alerts = Withdrawal.where(
+    target: session[:username],
+    role: "Mentee",
+    status: "pending"
+  ).map { |w| { mentee: w.requester, justification: w.justification } }
+  
   erb :mentor_matches
 end
 

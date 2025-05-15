@@ -19,6 +19,21 @@
     <% session[:block_browsing] = nil %>
   <% end %>
 
+  <% if session["withdrawal_status_#{session[:username]}"] %>
+    <div style="color: green; border: 1px solid green; padding: 1em;">
+      <strong>Your withdrawal request was <%= session["withdrawal_status_#{session[:username]}"] %>.</strong>
+    </div>
+    <% session.delete("withdrawal_status_#{session[:username]}") %>
+  <% end %>
+
+  <% @incoming_withdrawal = Withdrawal.where(target: session[:username], role: "Mentor", status: "pending").first %>
+  <% if @incoming_withdrawal %>
+    <div style="color: red;">
+      <p><strong>Notification:</strong> Your mentor <%= @incoming_withdrawal.requester %> has requested a withdrawal from you.</p>
+      <p><strong>Justification:</strong> <%= @incoming_withdrawal.justification %></p>
+    </div>
+  <% end %>
+
   <p>This is your mentee dashboard. Here you can:</p>
   <ul>
     <li>Match with a Mentor of your preference</li>
@@ -47,12 +62,15 @@
             <%= app.mentor_username %>
           <% end %><br />
           <strong>Status:</strong>
-          <% if app.status == "withdrawn" %>
+          <% case app.status
+            when "withdrawn" %>
             <span style="color:gray;"><strong>Withdrawn</strong></span>
-          <% else %>
+          <% when "unmatched_by_admin" %>
+            <span style="color:red;"><strong>Unmatched by Admin</strong></span>
+          <% else %>  
             <%= app.status.capitalize %>
           <% end %><br />
-          <strong>Justification:</strong> <%= app.justification %><br />
+          <strong>Justification for Application:</strong> <%= app.justification %><br />
           <strong>Submitted:</strong> <%= app.created_at.strftime("%d %b %Y") if app.created_at %>
         </li>
       <% end %>
@@ -77,6 +95,5 @@
   <p><a href="/logout">Logout</a></p>
 </div>
 
-<h2 id = "footer"> 2025 University of Steele City </h2>
-
+<h4 id = "footer"> ©2025 University of Steele City </h4>
 <%= erb :"common/footer" %>

@@ -52,38 +52,11 @@
           <% end %>
         </li>
       <hr />
-        <li>
-          <strong>ID:</strong> M<%= index + 1 %> 
-          <% if mentor.experienced_badge %> 🌟 <% end %> <br />
-          <strong>Year:</strong> <%= mentor.year_of_study %><br />
-          <strong>Expertise:</strong> <%= mentor.background || 'N/A' %><br />
-
-          <% if @applied.include?(mentor.username) %>
-            <p style="color:blue"><strong>You have already applied to this mentor.</strong></p>
-          <% else %>
-          
-            <form method="post" action="/mentors/apply/<%= mentor.username %>">
-              <label>Justification (max 100 words):</label><br />
-              <br />
-              <textarea name="justification" required maxlength="600"></textarea><br />
-              <br />
-              <input type="submit" value="Submit Preference" />
-            </form>
-            
-          <form method="post" action="/mentors/report/<%= mentor.username %>">
-            <input type="submit" value="Report this mentor" />
-          </form>
-          <% end %>
-        </li>
       <% end %>
     </ul>
   <% end %>      
-
-  <hr />
-
   <p><a href="/mentee/dashboard">Back to Dashboard</a></p>
 </div>
 
-<h2 id = "footer"> 2025 University of Steele City </h2>
-
+<h4 id = "footer"> ©2025 University of Steele City </h4>
 <%= erb :"common/footer" %>

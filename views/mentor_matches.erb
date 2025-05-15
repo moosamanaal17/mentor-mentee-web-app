@@ -6,21 +6,49 @@
 
 <div id="box2">
   <h1 id="title">Your Assigned Mentees</h1>
+
+  <% if @withdrawal_alerts && @withdrawal_alerts.any? %>
+    <div style="color:red">
+      <p><strong>⚠ Withdrawal Requests:</strong></p>
+      <ul>
+        <% @withdrawal_alerts.each do |alert| %>
+          <li><%= alert[:mentee] %> has requested a withdrawal. Reason: <%= alert[:justification] %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
   <% if @mentees.empty? %>
     <p>No mentees assigned yet.</p>
   <% else %>
     <ul>
       <% @mentees.each do |mentee| %>
-        <li>
-          <strong>Name:</strong> <%= mentee.username %><br>
-          <strong>Email:</strong> <%= mentee.email %><br>
           <% if mentee.profile_pic %>
             <img src="<%= mentee.profile_pic %>" alt="Mentee Picture" style="max-width:150px"/><br>
           <% end %>
-          <form method="get" action="/mentor/withdraw/<%= mentee.username %>">
-            <input type="submit" value="Request Withdrawal from This Mentee" />
-          </form>
-        </li>
+          <p><strong>Username:</strong> <%= mentee.username %></p>
+          <p><strong>Full Name:</strong> <%= mentee.first_name %> <%= mentee.last_name %></p>
+          <p><strong>Email:</strong> <%= mentee.email%></p>
+          <p><strong>Year of Study:</strong> <%= mentee.year_of_study %></p>
+          <p><strong>Background:</strong> <%= mentee.background || "N/A" %></p>
+          <p><strong>Goals:</strong> <%= mentee.goals || "N/A" %></p>
+
+          <% if @withdrawal_alerts.any? { |w| w[:mentee] == mentee.username } %>
+            <p style="color:red;"><strong>⚠ Withdrawal request received</strong></p>
+          <% end %>
+          <% your_request = Withdrawal.where(
+            requester: session[:username],
+            target: mentee.username,
+            status: "pending"
+            ).first %>
+
+          <% if your_request %>
+            <p style="color:orange;"><strong>⏳ You have requested to withdraw from this mentee.</strong></p>
+          <% else %>
+            <form method="get" action="/mentor/withdraw/<%= mentee.username %>">
+              <input type="submit" value="Request Withdrawal from This Mentee" />
+            </form>
+          <% end %>
         <hr>
       <% end %>
     </ul>
@@ -28,6 +56,5 @@
   <p><a href="/mentor/dashboard">Back</a></p>  
 </div>
 
-<h2 id = "footer2"> 2025 University of Steele City </h2>
-
+<h4 id = "footer"> ©2025 University of Steele City </h4>
 <%= erb :"common/footer" %>

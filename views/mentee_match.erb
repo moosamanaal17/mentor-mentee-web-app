@@ -6,21 +6,41 @@
 
 <div id="box2"
   <h1 id="title">Your assigned mentors</h1>
-  <% if @mentor%>
-    <p><strong>Name:</strong> <%= @mentor.username%></p>
-    <p><strong>Email:</strong> <%= @mentor.email%></p>
+  <% if @match && @mentor%>
     <% if @mentor.profile_pic %>
-      <p><img src="<%= @mentor.profile_pic %>" alt="Mentor Picture" style="max-width:200px"/></p>
+        <p><img src="<%= @mentor.profile_pic %>" alt="Mentor Picture" style="max-width:200px"/></p>
+      <% end %>
+    <% if @mentor.experienced_badge %>
+      <img src="/images/badge.png" alt="Experienced Mentor Badge" width="50" height="50" />
     <% end %>
+    <p><strong>Username:</strong> <%= @mentor.username %></p>
+    <p><strong>Full Name:</strong> <%= @mentor.first_name %> <%= @mentor.last_name %></p>
+    <p><strong>Email:</strong> <%= @mentor.email%></p>
+    <p><strong>Year of Study:</strong> <%= @mentor.year_of_study %></p>
+    <p><strong>Background:</strong> <%= @mentor.background || "N/A" %></p>
+    <p><strong>Goals:</strong> <%= @mentor.goals || "N/A" %></p>
+    
+
+    <% your_request = Withdrawal.where(
+      requester: session[:username],
+      target: @mentor.username,
+      status: "pending"
+    ).first %>
+
+  <% if your_request %>
+    <p style="color:orange;"><strong>You have requested to withdraw from this mentor.</strong></p>
+  <% else %>
     <form method="get" action="/mentee/withdraw">
       <input type="submit" value="Request Withdrawal from Mentor" />
     </form>
-  <% else %>
+  <% end %>
+  <% elsif @match.nil? %>
     <p>You have not been matched with a mentor yet.</p>
+  <% else %>
+    <p style="color:red;">You were unmatched by an admin</p>
   <% end %>
   <p><a href="/mentee/dashboard">Back</a></p>
 </div>
 
-<h2 id = "footer2"> 2025 University of Steele City </h2>
-
+<h4 id = "footer"> ©2025 University of Steele City </h4>
 <%= erb :"common/footer" %>

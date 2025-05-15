@@ -4,6 +4,7 @@
 
 <h2 id="header">UniConnect USC</h2>
 
+<<<<<<< HEAD
 <div id="box2">
   <h2 id="title">Manual Reassignment of Mentees</h2>
 
@@ -12,6 +13,74 @@
   <% else %>
     <table border="1" cellpadding="6">
       <thead>
+=======
+<h2>All Current Mentor-Mentee Matches</h2>
+
+<% if @matches.empty? %>
+  <p>No active matches found.</p>
+<% else %>  
+  <% grouped = @matches.group_by(&:mentor_username) %>
+  <table border="1" cellpadding="6" style="border-collapse: collapse; width: 100%;">
+    <thead>
+      <tr>
+        <th>Mentor Username</th>
+        <th>Mentee Username</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% grouped.each do |mentor, match_list| %>
+        <tr>
+          <td><%= mentor %></td>
+          <td>
+            <table border="1" cellpadding="4" style="width: 100%;">
+              <thead>
+                <tr>
+                  <th>Mentee Username</th>
+                  <th>Matched At</th>
+                  <th>Unmatch</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% match_list.each do |m| %>
+                  <tr>
+                    <td><%= m.mentee_username %></td>
+                    <td><%= m.created_at.strftime("%d %b %Y") if m.created_at %></td>
+                    <td>
+                      <form method="post" action="/admin/unmatch">
+                        <input type="hidden" name="mentee_username" value="<%=m.mentee_username %>">
+                        <input type="submit" value="Unmatch" onclick="return confirm('Are you sure you want to unmatch <%= m.mentee_username %>?');">
+                      </form>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </td>
+        </tr>
+      <% end %> 
+    </tbody>
+  </table>
+<% end %>
+
+<hr>
+
+<h2> Manual Reassignment of Mentees</h2>
+
+<% if @unmatched_mentees.nil? || @unmatched_mentees.empty? %>
+  <p>There are no mentees to be manually reassigned.</p>
+<% else %>
+  <table border="1" cellpadding="6" style="width: 100%;">
+    <thead>
+      <tr>
+        <th>Mentee Username</th>
+        <th>Email</th>
+        <th>Year</th>
+        <th>Reassign to Mentor</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @unmatched_mentees.each do |mentee| %>
+>>>>>>> refs/remotes/origin/master
         <tr>
           <th>Mentee Username</th>
           <th>Email</th>
@@ -46,9 +115,15 @@
     </table>
   <% end %>
 
+<<<<<<< HEAD
   <p><a href="/admin/dashboard">Back to Dashboard</a></p>
 </div>
 
 <h2 id="footer2"> 2025 University of Steele City </h2>
 
 <%= erb :"common/footer" %>
+=======
+<p><a href="/admin/dashboard">Back to Dashboard</a></p>
+<h4 id = "footer"> ©2025 University of Steele City </h4>
+<%= erb :"common/footer" %>
+>>>>>>> refs/remotes/origin/master

@@ -9,6 +9,7 @@ class User < Sequel::Model
     email = params.fetch("email", "").strip
     errors.add("email", "cannot be empty") if email.empty?
     errors.add("email", "not valid") unless str_email_address?(email)
+    errors.add("email", "already registered") if User.first(email: email)
 
     password = params.fetch("password", "").strip
     errors.add("password", "cannot be empty") if password.empty?
@@ -17,7 +18,6 @@ class User < Sequel::Model
     errors.add("password", "doesn't match") if confirm_password != password
 
     year_of_study = params.fetch("year_of_study", "")
-
     role = params.fetch("role", "")
 
     if role == "Mentor" || role == "Mentee"
@@ -94,13 +94,17 @@ class User < Sequel::Model
   end
 
   def create_admin(params)
-    email = params.fetch("email", "").strip
-    if email.empty?
-      errors.add("email", "cannot be empty")
-      return false
-    end
+
+    self.email = params.fetch("email", "").strip
     password = params.fetch("password", "").strip
     confirm_password = params.fetch("confirm_password", "").strip
+
+    errors.add("email", "cannot be empty") if email.empty?
+    errors.add("email", "not valid") unless str_email_address?(email)
+    errors.add("email", "already registered") if User.first(email: email)
+
+    errors.add("password", "cannot be empty") if password.empty?
+    errors.add("password", "doesn't match") if confirm_password != password
 
     base_username = email.split("@").first.gsub(/[^a-zA-Z0-9]/, "_")
     username = base_username
@@ -110,20 +114,58 @@ class User < Sequel::Model
       counter += 1
     end
 
-    result = self.signup("username" => username, "email" => email, "password" => password,
-                          "confirm_password" => confirm_password, "year_of_study" => "", "role" => "Admin")
+    self.username = username
+    self.role = "Admin"
+    self.verified = true
 
-    if result
-      self.verified = true
-      self.save
-      return true
-    else
-      return false
-    end
+    return false unless errors.empty?
+
+    aes = OpenSSL::Cipher.new('AES-128-CBC').encrypt
+    self.iv = Sequel.blob(aes.random_iv)
+    self.salt = Sequel.blob(OpenSSL::Random.random_bytes(16))
+    aes.key = OpenSSL::PKCS5.pbkdf2_hmac_sha1(password, salt, 20_000, 16)  
+    self.data_crypt = Sequel.blob(aes.update(password) + aes.final)
+  
+    save
+    true
   end
 
   def update_profile(params)
-    
+    new_username = params["username"].to_s.strip
+    if !new_username.empty? && new_username != self.username && User.first(username: new_username)
+      errors.add("username", "already taken")
+    elsif !new_username.empty?
+      self.username = new_username 
+    end
+
+    new_email = params["email"].to_s.strip
+    if !new_email.empty? && new_email != self.email
+      if User.first(email: new_email)
+        errors.add("email", "already taken")
+      elsif !str_email_address?(new_email)
+        errors.add("email", "not valid") 
+      else
+        self.email = new_email
+      end
+    end
+
+    new_password = params["password"].to_s.strip
+    confirm_password = params["confirm_password"].to_s.strip
+    if !new_password.empty?
+      if new_password != confirm_password
+        errors.add("confirm_password", "doesn't match")
+      else
+        aes = OpenSSL::Cipher.new('AES-128-CBC').encrypt
+        self.iv = Sequel.blob(aes.random_iv)
+        self.salt = Sequel.blob(OpenSSL::Random.random_bytes(16))
+        aes.key = OpenSSL::PKCS5.pbkdf2_hmac_sha1(new_password, salt, 20_000, 16)  
+        self.data_crypt = Sequel.blob(aes.update(new_password) + aes.final)    
+      end
+    end
+
+    self.first_name = params.fetch("first_name", "").strip
+    self.last_name = params.fetch("last_name", "").strip
+
     if params["profile_pic"]
       tempfile = params["profile_pic"][:tempfile]
       filename = params["profile_pic"][:filename].to_s.encode("UTF-8", invalid: :replace, undef: :replace, replace: "?")
@@ -146,11 +188,14 @@ class User < Sequel::Model
       end
       self.mentee_capacity = capacity
     end
-  
-    self.background = params.fetch("background", "")
-    self.goals = params.fetch("goals", "")
-    self.save
-    true
+    
+    if self.role == "Mentor" || self.role == "Mentee"
+      self.background = params.fetch("background", "")
+      self.goals = params.fetch("goals", "")
+    end
+
+    save if errors.empty?
+    errors.empty?
   end
 
   def increment_flag_count
