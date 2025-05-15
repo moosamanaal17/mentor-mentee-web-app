@@ -39,6 +39,7 @@ tr:nth-child(even) {
 }
 
 #footer2 {
+  background-color: #8e7cc3;
   position: flex;
   bottom: 0;
   width: 100%;
