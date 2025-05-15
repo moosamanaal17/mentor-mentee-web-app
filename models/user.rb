@@ -94,17 +94,13 @@ class User < Sequel::Model
   end
 
   def create_admin(params)
-
-    self.email = params.fetch("email", "").strip
+    email = params.fetch("email", "").strip
+    if email.empty?
+      errors.add("email", "cannot be empty")
+      return false
+    end
     password = params.fetch("password", "").strip
     confirm_password = params.fetch("confirm_password", "").strip
-
-    errors.add("email", "cannot be empty") if email.empty?
-    errors.add("email", "not valid") unless str_email_address?(email)
-    errors.add("email", "already registered") if User.first(email: email)
-
-    errors.add("password", "cannot be empty") if password.empty?
-    errors.add("password", "doesn't match") if confirm_password != password
 
     base_username = email.split("@").first.gsub(/[^a-zA-Z0-9]/, "_")
     username = base_username
@@ -114,20 +110,16 @@ class User < Sequel::Model
       counter += 1
     end
 
-    self.username = username
-    self.role = "Admin"
-    self.verified = true
+    result = self.signup("username" => username, "email" => email, "password" => password,
+                          "confirm_password" => confirm_password, "year_of_study" => "", "role" => "Admin")
 
-    return false unless errors.empty?
-
-    aes = OpenSSL::Cipher.new('AES-128-CBC').encrypt
-    self.iv = Sequel.blob(aes.random_iv)
-    self.salt = Sequel.blob(OpenSSL::Random.random_bytes(16))
-    aes.key = OpenSSL::PKCS5.pbkdf2_hmac_sha1(password, salt, 20_000, 16)  
-    self.data_crypt = Sequel.blob(aes.update(password) + aes.final)
-  
-    save
-    true
+    if result
+      self.verified = true
+      self.save
+      return true
+    else
+      return false
+    end
   end
 
   def update_profile(params)

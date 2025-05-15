@@ -1,10 +1,10 @@
 #footer2 {
-  position: flex;
+  background-color: #8e7cc3;
   bottom: 0;
   width: 100%;
   text-align: center;
   padding: 30px 0 30px 0;
-  margin: 25% 0 0 0;
+  margin: 23% 0 0 0;
   font-weight: 800;
 }
 

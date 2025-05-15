@@ -2,7 +2,6 @@
 <title>Mentor Dashboard</title>
 <h2 id="header">UniConnect USC</h2>
 
-<h1>Welcome, Mentor!</h1>
 <% flagged = FlaggedUser.flagged?(session[:username]) %>
 <% if flagged && flagged.status == "flagged" %>
   <div style"color:red; border:1px solid red; padding:1em;" >
@@ -54,5 +53,4 @@
   <p><a href="/logout">Logout</a></p>
 </div>
 
-<h4 id = "footer"> ©2025 University of Steele City </h4>
 <%= erb :"common/footer" %>

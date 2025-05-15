@@ -51,6 +51,7 @@ def spec_new_default_user_with_year_and_role(year, role)
 
   while User.where(username: username).any?
     username = "#{role.downcase}#{counter}"
+    email = "#{role.downcase}#{counter}@gmail.com"
     counter += 1
   end
 
