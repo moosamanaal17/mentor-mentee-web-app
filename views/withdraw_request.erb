@@ -1,28 +1,28 @@
-<%= erb :"common/header" %>
-<title>Withdraw Request</title>
-<h2 id="header">UniConnect USC</h2>
+<%= erb :"common/header" %> <!-- Include the shared header -->
+<title>Withdraw Request</title> <!-- Set the page title -->
+<h2 id="header">UniConnect USC</h2> <!-- Main heading -->
 
 <div id="box">
-  <h2 id="title">Request Withdrawal</h2>
+  <h2 id="title">Request Withdrawal</h2> <!-- Subheading -->
   <br />
-  <p>You are requesting withdrawal from your assigned mentee/mentor</p>
+  <p>You are requesting withdrawal from your assigned mentee/mentor</p> <!-- Inform user of action -->
   <br />
   <% if @error %>
-    <p style="color:red;"><%= @error %></p>
+    <p style="color:red;"><%= @error %></p> <!-- Display error message if present -->
   <% end %>
 
-  <form method="post" action="<%= request.path%>">
-    <label>Justification (required):</label><br>
-    <textarea name="justification" rows="4" cols="50" required></textarea><br><br>
+  <form method="post" action="<%= request.path%>"> <!-- Submission form -->
+    <label>Justification (required):</label><br> <!-- Label for text area -->
+    <textarea name="justification" rows="4" cols="50" required></textarea><br><br> <!-- Input justification -->
     <br />
-    <input type="hidden" name="mentor_username" value="<%= @match&.mentor_username || @mentee_username %>" />
-    <input type="submit" value="Submit Withdrawal Request" />
+    <input type="hidden" name="mentor_username" value="<%= @match&.mentor_username || @mentee_username %>" /> <!-- Hidden field for username -->
+    <input type="submit" value="Submit Withdrawal Request" /> <!-- Submit button -->
   </form>
 
   <hr />
   <br />
 
-  <p><a href="/">Back</a></p>
+  <p><a href="/">Back</a></p> <!-- Link back to homepage -->
 </div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Include the shared footer -->

@@ -1,4 +1,4 @@
-<%= erb :"common/header" %>
+<%= erb :"common/header" %> <!-- Include shared header -->
 <title>Mentor Selection</title>
 <link rel="stylesheet" href="/style/selection.css">
 
@@ -7,42 +7,43 @@
 <div id="box2">
   <h1 id="title">Available Mentors</h1>
 
-  <% if @application && @application.errors.any? %>
+  <% if @application && @application.errors.any? %> <!-- Show validation errors if any -->
     <p>There was a problem with your application:</p>
     <ul>
       <% @application.errors.full_messages.each do |error| %>
         <li><%= error %></li>
       <% end %>
     </ul>
-  <% elsif @message %>
+  <% elsif @message %> <!-- Show confirmation or success message -->
     <p style="color:green"><%= @message %></p>
   <% end %>
 
-  <% if @mentors.empty? %>
+  <% if @mentors.empty? %> <!-- Show message if no mentors available -->
     <p>No mentors currently available.</p>
   <% else %>
-    <% reported = Report.where(reporter: session[:username]).map(:reported_user) %>
+    <% reported = Report.where(reporter: session[:username]).map(:reported_user) %> <!-- Get list of users this mentee has reported -->
     <ul>
-      <% @mentors.each_with_index do |mentor, index| %>
+      <% @mentors.each_with_index do |mentor, index| %> <!-- Loop through available mentors -->
         <li>
           <strong>ID:</strong> M<%= index + 1 %> 
-          <% if mentor.experienced_badge %> 🌟 <% end %> <br />
+          <% if mentor.experienced_badge %> 🌟 <% end %> <br /> <!-- Show badge if mentor is experienced -->
           <strong>Year:</strong> <%= mentor.year_of_study %><br />
           <strong>Expertise:</strong> <%= mentor.background || 'N/A' %><br />
 
-          <% if @applied.include?(mentor.username) %>
+          <% if @applied.include?(mentor.username) %> <!-- Check if already applied to this mentor -->
             <p style="color:blue"><strong>You have already applied to this mentor.</strong></p>
           <% else %>
-          
+            <!-- Application form for this mentor -->
             <form method="post" action="/mentors/apply/<%= mentor.username %>">
               <label>Justification (max 100 words):</label><br />
               <textarea name="justification" required maxlength="600"></textarea><br />
               <input type="submit" value="Submit Preference" />
             </form>
             
-            <% if reported.include?(mentor.username) %>
+            <% if reported.include?(mentor.username) %> <!-- If mentee has reported this mentor -->
               <p style="color:red"><strong>You have reported this mentor.</strong></p>
             <% else %>
+              <!-- Report form for this mentor -->
               <form method="post" action="/mentors/report/<%= mentor.username %>">
                 <label>Reason for reporting:</label><br />
                 <textarea name="reason" required rows="2" cols="40"></textarea><br />
@@ -55,7 +56,8 @@
       <% end %>
     </ul>
   <% end %>      
-  <p><a href="/mentee/dashboard">Back to Dashboard</a></p>
+
+  <p><a href="/mentee/dashboard">Back to Dashboard</a></p> <!-- Link back to mentee dashboard -->
 </div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Include shared footer -->

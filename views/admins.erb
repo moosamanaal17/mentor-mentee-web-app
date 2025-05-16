@@ -1,23 +1,23 @@
-<%= erb :"common/header" %>
+<%= erb :"common/header" %> <!-- Include shared header partial -->
 <title>All Admins</title>
 <link rel="stylesheet" href="/style/areas.css">
 
 <h2 id="header">UniConnect USC</h2>
 <div id="box2">
-  <h1 id="title">All Current Admins</h1>
+  <h1 id="title">All Current Admins</h1> <!-- Section heading -->
 
-  <% if @admins.empty? %>
+  <% if @admins.empty? %> <!-- Display message if no admins found -->
     <p>No admin accounts found.</p>
   <% else %>
-    <table border="1" cellpadding="6">
+    <table border="1" cellpadding="6"> <!-- Table to display admin details -->
       <thead>
         <tr>
-          <th>Username</th>
-          <th>Email</th>
+          <th>Username</th> <!-- Admin username -->
+          <th>Email</th> <!-- Admin email -->
         </tr>
       </thead>
       <tbody>
-        <% @admins.each do |admin| %>
+        <% @admins.each do |admin| %> <!-- Iterate through each admin -->
           <tr>
             <td><%= admin.username %></td>
             <td><%= admin.email %></td>
@@ -27,7 +27,7 @@
     </table>
   <% end %>
 
-  <p><a href="/admin/dashboard">Back to Dashboard</a></p>
+  <p><a href="/admin/dashboard">Back to Dashboard</a></p> <!-- Navigation link -->
 </div>
 
 <%= erb :"common/footer" %>

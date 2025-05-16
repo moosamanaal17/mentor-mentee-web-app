@@ -1,38 +1,44 @@
-<%= erb :"common/header" %>
+<%= erb :"common/header" %> <!-- Render common header -->
 <title>See Mentee Applications</title>
-<link rel="stylesheet" href="/style/menapp.css">
+<link rel="stylesheet" href="/style/menapp.css"> <!-- Link to mentee applications CSS -->
 
 <h2 id="header">UniConnect USC</h2>
 
 <div id="box">
   <h1 id="title">Mentee Applications</h1>
-  <% user = User.where(username: session[:username]).first %>
-  <p><strong>Current Capacity:</strong> <%= user.mentee_count || 0 %>/<%= user.mentee_capacity || Setting.get("default_mentee_capacity") %></p>
+  
+  <% user = User.where(username: session[:username]).first %> <!-- Get current mentor user -->
+  <p><strong>Current Capacity:</strong> <%= user.mentee_count || 0 %>/<%= user.mentee_capacity || Setting.get("default_mentee_capacity") %></p> <!-- Show mentee capacity -->
 
-  <% if @applications.empty? %>
+  <% if @applications.empty? %> <!-- Check if no applications -->
     <p>No applications at the moment.</p>
   <% else %>
-    <% reported = Report.where(reporter: session[:username]).map(:reported_user) %>
-    <% @applications.each do |app| %>
-      <% matched = Match.where(mentee_username: app.mentee_username, mentor_username: session[:username]).first %>
-      <div style="<%= 'background-color:#e0ffe0;padding:10px;border:2px solid green;' if matched %>">
-        <p><strong>Justification:</strong> <%= app.justification %></p>
-        <% unless @capacity_reached %>
+    <% reported = Report.where(reporter: session[:username]).map(:reported_user) %> <!-- Get list of mentees reported by this mentor -->
+    
+    <% @applications.each do |app| %> <!-- Loop through each mentee application -->
+      <% matched = Match.where(mentee_username: app.mentee_username, mentor_username: session[:username]).first %> <!-- Check if mentee already matched with mentor -->
+      
+      <div style="<%= 'background-color:#e0ffe0;padding:10px;border:2px solid green;' if matched %>"> <!-- Highlight if matched -->
+        <p><strong>Justification:</strong> <%= app.justification %></p> <!-- Show mentee justification -->
+        
+        <% unless @capacity_reached %> <!-- If mentor capacity not reached, show accept button -->
           <form method="post" action="/mentor/accept/<%= app.mentee_username %>">
-          <input type="submit" value="Accept" />
+            <input type="submit" value="Accept" />
           </form>
-        <% else %>
+        <% else %> <!-- Otherwise, inform capacity full -->
           <p style="color:red">Mentor capacity reached. Cannot accept more mentees.</p>
         <% end %>
+        
+        <!-- Decline button always shown -->
         <form method="post" action="/mentor/decline/<%= app.mentee_username %>">
           <input type="submit" value="Decline" />
         </form>
 
         <hr />
 
-        <% if reported.include?(app.mentee_username) %>
+        <% if reported.include?(app.mentee_username) %> <!-- Show if mentee already reported -->
           <p style="color:red"><strong>You have reported this mentor.</strong></p>
-        <% else %>
+        <% else %> <!-- Else show report form -->
           <form method="post" action="/mentors/report/<%= app.mentee_username %>">
             <label>Reason for reporting:</label><br />
             <textarea name="reason" required rows="2" cols="40"></textarea><br />
@@ -41,15 +47,15 @@
           </form>
         <% end %>
 
-      <% if matched %>
-        <p style="color:green"><strong>This mentee has already been accepted.</strong></p>
-      <% end %>
+        <% if matched %> <!-- Indicate if mentee is accepted -->
+          <p style="color:green"><strong>This mentee has already been accepted.</strong></p>
+        <% end %>
       </div>
       <hr />
     <% end %>
   <% end %>
 
-  <p><a href="/mentor/dashboard">Back to Dashboard</a></p>
+  <p><a href="/mentor/dashboard">Back to Dashboard</a></p> <!-- Link back to mentor dashboard -->
 </div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Render common footer -->

@@ -1,15 +1,17 @@
-<%= erb :"common/header" %>
-<title>Admin Archives</title>
-<link rel="stylesheet" href="/style/aarchives.css">
+<%= erb :"common/header" %> <!-- Include common header partial -->
 
-<h2 id="header">UniConnect USC</h2>
+<title>Admin Archives</title>
+<link rel="stylesheet" href="/style/aarchives.css"> <!-- Link to custom stylesheet -->
+
+<h2 id="header">UniConnect USC</h2> <!-- Page header -->
 
 <div id="box2">
-  <h2 id="title">Archived Users</h2>
+  <h2 id="title">Archived Users</h2> <!-- Section title -->
 
   <% if @archived_users.empty? %>
-    <p>No archived users found.</p>
+    <p>No archived users found.</p> <!-- Message if no archived users -->
   <% else %>
+    <!-- Table displaying archived user data -->
     <table border="1" cellpadding="6">
       <thead>
         <tr>
@@ -22,21 +24,21 @@
         </tr>
       </thead>
       <tbody>
-        <% @archived_users.each do |u| %>
+        <% @archived_users.each do |u| %> <!-- Loop through each archived user -->
           <tr>
             <td><%= u.username %></td>  
             <td><%= u.email %></td>
             <td><%= u.role %></td>
             <td><%= u.deleted_by %></td>
             <td><%= u.reason %></td>
-            <td><%= u.deleted_at.strftime("%d %b %Y %H:%M") %></td>
+            <td><%= u.deleted_at.strftime("%d %b %Y %H:%M") %></td> <!-- Format timestamp -->
           </tr>
         <% end %>
       </tbody>
     </table>
   <% end %>
 
-  <p><a href="/admin/dashboard">Back to Dashboard</a></p>
+  <p><a href="/admin/dashboard">Back to Dashboard</a></p> <!-- Navigation link -->
 </div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Include common footer partial -->

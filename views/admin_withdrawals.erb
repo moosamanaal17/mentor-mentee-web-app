@@ -1,16 +1,16 @@
-<%= erb :"common/header" %>
+<%= erb :"common/header" %> <!-- Include shared header partial -->
 <title>Admin Withdrawals</title>
 <link rel="stylesheet" href="/style/awith.css">
 
 <h2 id="header">UniConnect USC</h2>
 
 <div id="box3">
-  <h2 id="title">Pending Withdrawal Requests</h2>
+  <h2 id="title">Pending Withdrawal Requests</h2> <!-- Section heading -->
 
-  <% if @withdrawals.nil? || @withdrawals.empty? %>
+  <% if @withdrawals.nil? || @withdrawals.empty? %> <!-- If no withdrawal requests -->
     <p>No withdrawal request at the moment</p>
   <% else %>
-    <table border="1" cellpadding="6">
+    <table border="1" cellpadding="6"> <!-- Table for displaying requests -->
       <thead>
         <tr>
           <th>Withdrawal Requester</th>
@@ -22,17 +22,19 @@
         </tr>
       </thead>
       <tbody>
-        <% @withdrawals.each do |req| %>
+        <% @withdrawals.each do |req| %> <!-- Loop through each request -->
           <tr>
-            <td><%= req.requester %></td>
-            <td><%= req.target %></td>
-            <td><%= req.role %></td>
-            <td><%= req.justification %></td>
-            <td><%= req.created_at.strftime("%d %b %Y") %></td>
+            <td><%= req.requester %></td> <!-- User who submitted the request -->
+            <td><%= req.target %></td> <!-- Person they want to withdraw from -->
+            <td><%= req.role %></td> <!-- Role involved in the request -->
+            <td><%= req.justification %></td> <!-- Reason provided -->
+            <td><%= req.created_at.strftime("%d %b %Y") %></td> <!-- Date formatted -->
             <td>
+              <!-- Approve form -->
               <form method="post" action="/admin/withdrawals/<%= req.id %>/approve" style="display:inline;">
                 <input type="submit" value="Approve" />
               </form>
+              <!-- Deny form -->
               <form method="post" action="/admin/withdrawals/<%= req.id %>/deny" style="display:inline;">
                 <input type="submit" value="Deny" />
               </form>
@@ -45,7 +47,7 @@
 
   <hr />
 
-  <p><a href="/admin/dashboard">Back to Admin Dashboard</a></p>
+  <p><a href="/admin/dashboard">Back to Admin Dashboard</a></p> <!-- Navigation link -->
 </div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Include shared footer partial -->

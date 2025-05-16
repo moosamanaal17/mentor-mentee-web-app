@@ -1,40 +1,40 @@
-<%= erb :"common/header" %>
+<%= erb :"common/header" %> <!-- Include shared header partial -->
 <title>USC Login</title>
 
 <h2 id="header">UniConnect USC</h2>
 
 <div id="box">
-  <h1 id="title">Welcome!</h1>
+  <h1 id="title">Welcome!</h1> <!-- Page heading -->
 
-  <p>Please enter your details<p>
+  <p>Please enter your details</p> <!-- Instruction text -->
 
   <br></br>
 
   <div id="loginBubble">
-    <% if @error %>
+    <% if @error %> <!-- Display error message if login fails -->
       <p style="color:red"><%= @error %></p>
     <% end %>
 
-    <form action="/login" method="post">
+    <form action="/login" method="post"> <!-- Login form -->
       <p>
         <label for="username">Username</label><br>
-        <input type="text" id="username" name="username" required />
+        <input type="text" id="username" name="username" required /> <!-- Username input -->
       </p>
 
       <p>
         <label for="password">Password</label><br>
-        <input type="password" id="password" name="password" required />
+        <input type="password" id="password" name="password" required /> <!-- Password input -->
       </p>
 
-      <p id="submit"><input type="submit" value="Login"/></p>
+      <p id="submit"><input type="submit" value="Login"/></p> <!-- Submit button -->
     </form>
   </div>
 
   <hr />
 
   <br />
-  <p><a href="/signup">Don't have an account? Sign Up</a></p>
+  <p><a href="/signup">Don't have an account? Sign Up</a></p> <!-- Link to signup page -->
   <br />
 </div> 
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Include shared footer partial -->

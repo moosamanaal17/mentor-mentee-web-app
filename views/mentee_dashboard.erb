@@ -1,33 +1,33 @@
-<%= erb :"common/header" %>
+<%= erb :"common/header" %> <!-- Include shared header partial -->
 <title>Mentee Dash</title>
 
 <h2 id="header">UniConnect USC</h2>
 
 <div id="box">
-  <h1 id="title">Welcome, Mentee!</h1>
+  <h1 id="title">Welcome, Mentee!</h1> <!-- Page title -->
 
-  <% flagged = FlaggedUser.flagged?(session[:username]) %>
+  <% flagged = FlaggedUser.flagged?(session[:username]) %> <!-- Check if user is flagged -->
   <% if flagged && flagged.status == "flagged" %>
-    <div style="color:red; text-align: center;" >
+    <div style="color:red; border:1px solid red; padding:1em;"> <!-- Warning box for flagged user -->
       <strong>⚠ You have been flagged by an admin.</strong><br/>
-      Reason: <%= flagged.reason %>
+      Reason: <%= flagged.reason %> <!-- Display reason for flag -->
     </div>
   <% end %>
 
-  <% if session[:block_browsing] %>
+  <% if session[:block_browsing] %> <!-- Display any block browsing message -->
     <p><strong><%= session[:block_browsing] %></strong></p>
-    <% session[:block_browsing] = nil %>
+    <% session[:block_browsing] = nil %> <!-- Clear the message after showing -->
   <% end %>
 
-  <% if session["withdrawal_status_#{session[:username]}"] %>
+  <% if session["withdrawal_status_#{session[:username]}"] %> <!-- Show withdrawal request status -->
     <div style="color: green; border: 1px solid green; padding: 1em;">
       <strong>Your withdrawal request was <%= session["withdrawal_status_#{session[:username]}"] %>.</strong>
     </div>
-    <% session.delete("withdrawal_status_#{session[:username]}") %>
+    <% session.delete("withdrawal_status_#{session[:username]}") %> <!-- Remove after display -->
   <% end %>
 
   <% @incoming_withdrawal = Withdrawal.where(target: session[:username], role: "Mentor", status: "pending").first %>
-  <% if @incoming_withdrawal %>
+  <% if @incoming_withdrawal %> <!-- Show if a mentor requested withdrawal from this mentee -->
     <div style="color: red;">
       <p><strong>Notification:</strong> Your mentor <%= @incoming_withdrawal.requester %> has requested a withdrawal from you.</p>
       <p><strong>Justification:</strong> <%= @incoming_withdrawal.justification %></p>
@@ -42,22 +42,22 @@
   </ul>
 
   <p>
-    <a href="/mentors"><strong>Browse Available Mentors</strong></a>
+    <a href="/mentors"><strong>Browse Available Mentors</strong></a> <!-- Link to browse mentors -->
   </p>
 
   <hr />
 
   <h2>Your Mentor Applications</h2>
 
-  <% if @applications.empty? %>
+  <% if @applications.empty? %> <!-- No applications message -->
     <p>You haven't applied to any mentors yet.</p>
   <% else %>
     <ul>
-      <% @applications.each do |app| %>
+      <% @applications.each do |app| %> <!-- List each mentor application -->
         <li>
           <strong>Mentor:</strong>
           <% if app.mentor_username == "none" %>
-            (Waiting list)
+            (Waiting list) <!-- Special case for waiting list -->
           <% else %>
             <%= app.mentor_username %>
           <% end %><br />
@@ -79,7 +79,7 @@
 
   <hr />
 
-  <% unless @notifications.empty? %>
+  <% unless @notifications.empty? %> <!-- Show notifications for unavailable mentors -->
     <div style="color: red;">
       <p><strong>Notification:</strong></p>
       <ul>
@@ -95,4 +95,4 @@
   <p><a href="/logout">Logout</a></p>
 </div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Include shared footer partial -->

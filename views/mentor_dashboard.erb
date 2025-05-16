@@ -1,4 +1,4 @@
-<%= erb :"common/header" %>
+<%= erb :"common/header" %> <!-- Render common header -->
 <title>Mentor Dashboard</title>
 <h2 id="header">UniConnect USC</h2>
 
@@ -13,7 +13,7 @@
     </div>
   <% end %>
 
-  <% if session["withdrawal_status_#{session[:username]}"] %>
+  <% if session["withdrawal_status_#{session[:username]}"] %> 
     <div style="color: green; border: 1px solid green; padding: 1em;">
       <strong>Your withdrawal request was <%= session["withdrawal_status_#{session[:username]}"] %>.</strong>
     </div>
@@ -35,21 +35,22 @@
   <p>This is your mentor dashboard. Here you can:</p>
   <br />
   <ul>
-    <li><a href="/mentor/matches">View Your assigned mentees</a></li>
+    <li><a href="/mentor/matches">View Your assigned mentees</a></li> <!-- Link to mentee matches -->
     <br />
-    <li><a href="/mentor/applications">View applications</a></li>
+    <li><a href="/mentor/applications">View applications</a></li> <!-- Link to mentee applications -->
     <br />
-    <li><a href="/mentee/waiting-list">View Waiting List</a></li>
+    <li><a href="/mentee/waiting-list">View Waiting List</a></li> <!-- Link to waiting list -->
     <br />
-    <li>Update your profile</li>
+    <li>Update your profile</li> <!-- Mention profile update option -->
     <br />
-    <li>Set Availability</li>
+    <li>Set Availability</li> <!-- Mention availability setting option -->
     <br />
   </ul>
 
   <hr />
 
-  <p><a href="/profile">View Profile</a></p>
-  <p><a href="/logout">Logout</a></p>
+  <p><a href="/profile">View Profile</a></p> <!-- Link to user profile -->
+  <p><a href="/logout">Logout</a></p> <!-- Link to log out -->
 </div>
-<%= erb :"common/footer" %>
+
+<%= erb :"common/footer" %> <!-- Render common footer -->

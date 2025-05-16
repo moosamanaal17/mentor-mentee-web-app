@@ -1,121 +1,129 @@
-<%= erb :"common/header" %>
-<title>Admin Dashboard</title>
-<link rel="stylesheet" href="/style/adash.css">
+<%= erb :"common/header" %> <!-- Include shared header layout -->
 
-<h2 id="header">UniConnect USC</h2>
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="/style/adash.css"> <!-- Link to admin dashboard stylesheet -->
+
+<h2 id="header">UniConnect USC</h2> <!-- Main page header -->
 
 <div id="box2">
   <div id="container">
-    <h1 id="title"> Admin Dashboard: Account Management </h1>
-      
-      <% if @message %>
-        <p style="color:green"><%= @message %></p>
-      <%elsif @error %>
-        <p style="color:red"><%= @error %></p>
-      <% end %>
+    <h1 id="title"> Admin Dashboard: Account Management </h1> <!-- Dashboard title -->
 
-  <div class="dash-row">
-    <div id="dashBubble">
-      <h2> Pending Users </h2>
-      <% if @pending_users.empty? %>
-        <p>No pending mentor/mentee accounts to verify. </p>
-      <% else %>
-        <div class="table-wrapper">
-          <table border="1" cellpadding="6">
-            <thead>
-              <tr>
-                <th>Username</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Year</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <% @pending_users.each do |user| %>
+    <!-- Display success or error messages -->
+    <% if @message %>
+      <p style="color:green"><%= @message %></p>
+    <% elsif @error %>
+      <p style="color:red"><%= @error %></p>
+    <% end %>
+
+    <div class="dash-row"> <!-- Row of dashboard sections -->
+
+      <div id="dashBubble"> <!-- Section for pending users -->
+        <h2> Pending Users </h2>
+
+        <% if @pending_users.empty? %>
+          <p>No pending mentor/mentee accounts to verify. </p>
+        <% else %>
+          <!-- Table listing pending user accounts -->
+          <div class="table-wrapper">
+            <table border="1" cellpadding="6">
+              <thead>
                 <tr>
-                  <td><%= user.username %></td>
-                  <td><%= user.email %></td>
-                  <td><%= user.role %></td>
-                  <td><%= user.year_of_study %></td>
-                  <td>
-                    <form action="/admin/verify/<%= user.username %>" method="post">
-                      <input type="submit" value="Verify" />
-                    </form>
-                  </td>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Year</th>
+                  <th>Action</th>
                 </tr>
-              <% end %>
-            </tbody>
-          </table>
-        </div>  
-      <% end %>
+              </thead>
+              <tbody>
+                <% @pending_users.each do |user| %>
+                  <tr>
+                    <td><%= user.username %></td>
+                    <td><%= user.email %></td>
+                    <td><%= user.role %></td>
+                    <td><%= user.year_of_study %></td>
+                    <td>
+                      <!-- Form to verify user -->
+                      <form action="/admin/verify/<%= user.username %>" method="post">
+                        <input type="submit" value="Verify" />
+                      </form>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% end %>
 
-      <h3>Set the Default Mentee Capacity</h3>
-      <form method="post" action="/admin/set_default_capacity">
-        <label for="default_capacity">Default Capacity for Mentors:</label>
-        <input type="number" name="default_capacity" min="1" value="<%= Setting.get('default_mentee_capacity') || 4 %>" />
-        <input type="submit" value="Save" />
-      </form>
+        <!-- Default capacity configuration for mentors -->
+        <h3>Set the Default Mentee Capacity</h3>
+        <form method="post" action="/admin/set_default_capacity">
+          <label for="default_capacity">Default Capacity for Mentors:</label>
+          <input type="number" name="default_capacity" min="1" value="<%= Setting.get('default_mentee_capacity') || 4 %>" />
+          <input type="submit" value="Save" />
+        </form>
+      </div>
+
+      <div id="dashBubble"> <!-- Section for managing withdrawals, flags, and reports -->
+        <h2>Manage Withdrawals</h2>
+        <p><a href="/admin/withdrawals">Review Withdrawal Requests</a></p>
+
+        <% flagged = FlaggedUser.all_flagged %>
+        <% if flagged.any? %>
+          <h2>Flagged Users</h2>
+          <ul>
+            <% flagged.each do |f| %>
+              <li>
+                <strong><%= f.username %></strong>: <%= f.reason %>
+                <div class="flag-actions">
+                  <!-- Unflag user form -->
+                  <form method="post" action="/admin/unflag/<%= f.username %>">
+                    <input type="submit" value="Unflag" />
+                  </form>
+                  <!-- Delete user form with confirmation -->
+                  <form method="post" action="/admin/delete_user/<%= f.username %>" onsubmit="return confirm('Are you sure you want to permanently delete this user?');">
+                    <input type="submit" value="Delete User" />
+                  </form>
+                </div>
+                <hr>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+
+        <!-- Manage user reports and manual reassignments -->
+        <h2>Manage Reports</h2>
+        <p><a href="/admin/reports">Review User Reports</a></p>
+
+        <p><a href="/admin/reassign">Manually Reassign Mentees</a></p>
+      </div>
     </div>
 
-    <div id="dashBubble">
-      <h2>Manage Withdrawals</h2>
-      <p><a href="/admin/withdrawals">Review Withdrawal Requests</a></p>
-
-      <% flagged = FlaggedUser.all_flagged %>
-      <% if flagged.any? %>
-        <h2>Flagged Users</h2>
-        <ul>
-          <% flagged.each do |f| %>
-            <li>
-              <strong><%= f.username %></strong>: <%= f. reason %>
-              <div class="flag-actions">
-                <form method="post" action="/admin/unflag/<%= f.username %>" >
-                  <input type="submit" value="Unflag" />
-                </form>
-                <form method="post" action="/admin/delete_user/<%= f.username %>" onsubmit="return confirm('Are you sure you want to permanently delete this user?');">
-                  <input type="submit" value="Delete User"/>
-                </form>
-              </div>
-              <hr>
-            </li>
-          <% end %>
-        </ul>
-      <% end %>
-
-      <h2>Manage Reports</h2>
-      <p><a href="/admin/reports">Review User Reports</a></p>
-
-      <p><a href="/admin/reassign">Manually Reassign Mentees</a></p>
-    </div>
-  </div>
-
-  <div class="dash-row">
-    <div id="dashBubble">
-      <h2> Create a New Admin </h2>
-      <p><a href="/admin_signup"> Go to Admin Signup Form</a></p>
-      <br />
-      <h2>View Users</h2>
+    <div class="dash-row"> <!-- Second row of dashboard options -->
+      <div id="dashBubble"> <!-- Admin and user views -->
+        <h2>Create a New Admin</h2>
+        <p><a href="/admin_signup">Go to Admin Signup Form</a></p>
+        <br />
+        <h2>View Users</h2>
         <p><a href="/admin/users/mentors">All Mentors</a></p>
         <p><a href="/admin/users/mentees">All Mentees</a></p>
-      <br />
-    </div>
+        <br />
+      </div>
 
-    <div id="dashBubble">
-    
-      <h2>All Current Admins</h2>
-      
-      <p><a href="/admin/view_admins">View Admin List</a></p>
+      <div id="dashBubble"> <!-- View other admin utilities -->
+        <h2>All Current Admins</h2>
+        <p><a href="/admin/view_admins">View Admin List</a></p>
 
-      <br />
-      <h4>Archived Users</h4>
-      <p><a href="/admin/archived_users">View Archived Users</a></p>
+        <br />
+        <h4>Archived Users</h4>
+        <p><a href="/admin/archived_users">View Archived Users</a></p>
 
-      <p><a href="/profile">View Profile</a></p>
-      <p><a href="/logout">Logout</a></p>
+        <p><a href="/profile">View Profile</a></p>
+        <p><a href="/logout">Logout</a></p>
+      </div>
     </div>
   </div>
 </div>
-</div>
 
-<%= erb :"common/footer" %>
+<%= erb :"common/footer" %> <!-- Include shared footer layout -->
