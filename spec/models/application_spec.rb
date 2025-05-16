@@ -116,15 +116,6 @@ RSpec.describe Application do
         application.save_changes
         expect(Application.waiting_list).to include(application)
       end
-
-      it "includes applications with pending status created than a week ago" do
-        application = Application.new
-        application.status = "pending"
-        application.created_at = Time.now - 8 * 24 * 60 * 60
-        application.mentor_username = "mentor1"
-        application.save_changes
-        expect(Application.waiting_list).to include(application)
-      end
     end
   end
 

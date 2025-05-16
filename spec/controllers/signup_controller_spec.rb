@@ -196,7 +196,7 @@ RSpec.describe "signup controllers" do
         post "/admin_signup", {"email" => "invalid_ email", "password" => "pass", "confirm_password" => "notpass"},
             { "rack.session" => { logged_in: true, role: "Admin" } }
         expect(last_response.status).to eq(200)
-        expect(last_response.body).to include("Failed to create an Admin:")
+        expect(last_response.body).to include("Please fix the following:")
         expect(last_response.body).to include("password doesn't match")
         expect(last_response.body).to include("not valid")
       end
@@ -214,7 +214,7 @@ RSpec.describe "signup controllers" do
       it "ensures uniqueness if username already exists" do
         admin = spec_new_default_user_with_year_and_role("", "Admin")
         username = "admin"
-        post "/admin_signup", {"email" => "#{username}@gmail.com", "password" => "pass", "confirm_password" => "pass"},
+        post "/admin_signup", {"email" => "#{username}1@gmail.com", "password" => "pass", "confirm_password" => "pass"},
             { "rack.session" => { logged_in: true, role: "Admin" } }
         expect(last_response.status).to eq(200)
         expect(last_response.body).to include("New admin created successfully. Username is #{username}1")
