@@ -36,11 +36,12 @@
           <% if @withdrawal_alerts.any? { |w| w[:mentee] == mentee.username } %> <!-- Warn if withdrawal requested for this mentee -->
             <p style="color:red;"><strong>⚠ Withdrawal request received</strong></p>
           <% end %>
-          <% your_request = Withdrawal.where(  <!-- Check if current user requested withdrawal from this mentee -->
+          <%# Check if current user requested withdrawal from this mentee %>
+          <% your_request = Withdrawal.where(
             requester: session[:username],
             target: mentee.username,
             status: "pending"
-            ).first %>
+          ).first %>
 
           <% if your_request %> <!-- Show withdrawal request status -->
             <p style="color:orange;"><strong>⏳ You have requested to withdraw from this mentee.</strong></p>
