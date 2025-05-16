@@ -5,17 +5,29 @@ class Application < Sequel::Model
 
   # Handles the submission of an application.
   def submit(params)
-
-    assign_and_validate(params)
-    # If any errors occurred, stop submission
+    justification = params.fetch("justification", "").strip
+    mentor_username = params.fetch("mentor_username", "").strip
+    mentee_username = params.fetch("mentee_username", "").strip
+  
+    errors.add("justification", "is required") if justification.empty?
+    errors.add("justification", "must be 100 words or fewer") if justification.split.size > 100
+  
+    if Application.where(mentee_username: mentee_username, mentor_username: mentor_username).first
+      errors.add("existing", "You have already applied to this mentor.")
+    end
+  
+    mentor = User.where(username: mentor_username, role: "Mentor", verified: true).first
+    if mentor && !ValidationHelpers.mentor_available?(mentor)
+      errors.add("mentor", "This mentor is no longer available.")
+    end
+  
     return false unless errors.empty?
-
-    # Assign attributes to the application
-    self.mentee_username = mentee_username
+  
     self.justification = justification
+    self.mentor_username = mentor_username
+    self.mentee_username = mentee_username
     self.created_at = Time.now
-
-    # If no mentors are available, add the application to a waiting list
+  
     if User.available_mentors.empty?
       self.mentor_username = "none"
       self.status = "waiting"
@@ -23,37 +35,12 @@ class Application < Sequel::Model
       errors.add("mentor", "No mentors currently available. You have been added to the waiting list.")
       return false
     end
-
-    # Otherwise, assign the selected mentor and set status to pending
-    self.mentor_username = mentor_username
+  
     self.status = "pending"
     save
-
     true
   end
-
-  def assign_and_validate(params)
-    # Get and sanitize justification input
-    justification = params.fetch("justification", "").strip
-    errors.add("justification", "is required") if justification.empty?
-    errors.add("justification", "must be 100 words or fewer") if justification.split.size > 100
-
-    # Get mentor and mentee usernames
-    mentor_username = params.fetch("mentor_username", "").strip
-    mentee_username = params.fetch("mentee_username", "").strip
-
-    # Prevent duplicate applications
-    if Application.where(mentee_username: mentee_username, mentor_username: mentor_username).first
-      errors.add("existing", "You have already applied to this mentor.")
-    end
-
-    # Check mentor availability
-    mentor = User.where(username: mentor_username, role: "Mentor", verified: true).first
-    if mentor && !ValidationHelpers.mentor_available?(mentor)
-      errors.add("mentor", "This mentor is no longer available.")
-    end
-  end
-
+  
   # Returns all applications that are currently on the waiting list
   def self.waiting_list 
     where(status: "waiting")

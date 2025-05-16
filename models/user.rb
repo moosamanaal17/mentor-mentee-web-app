@@ -13,8 +13,8 @@ class User < Sequel::Model
     year_of_study = params.fetch("year_of_study", "")
     role = params.fetch("role", "")
 
-    validate_signup_fields(password, confirm_password)
-    validate_role_constraints
+    validate_signup_fields(username, email, password, confirm_password)
+    validate_role_constraints(role, year_of_study)
 
     # Set default mentee capacity from settings if user is a mentor.
     self.mentee_capacity = Setting.get("default_mentee_capacity") || 3 if role == "Mentor"
@@ -31,7 +31,7 @@ class User < Sequel::Model
   end
 
   # Validation for signup fields
-  def validate_signup_fields(password, confirm_password)
+  def validate_signup_fields(username, email, password, confirm_password)
     errors.add("username", "cannot be empty") if username.empty?
     errors.add("username", "already taken") unless User.first(username: username).nil?
 
@@ -44,7 +44,7 @@ class User < Sequel::Model
   end
     
   # Enforce role-specific validation.
-  def validate_role_constraints
+  def validate_role_constraints(role, year_of_study)
     return unless role == "Mentor" || role == "Mentee"
 
     errors.add("year_of_study", "must be selected") if year_of_study.empty?
@@ -185,7 +185,7 @@ class User < Sequel::Model
   end
 
   def update_username(new_username)
-    new_username.strip!
+    new_username = new_username.to_s.strip
     if !new_username.empty? && new_username != self.username && User.first(username: new_username)
       errors.add("username", "already taken")
     elsif !new_username.empty?
@@ -194,7 +194,7 @@ class User < Sequel::Model
   end
 
   def update_email(new_email)
-    new_email.strip!
+    new_email = new_email.to_s.strip
     if !new_email.empty? && new_email != self.email
       if User.first(email: new_email)
         errors.add("email", "already taken")
@@ -207,7 +207,7 @@ class User < Sequel::Model
   end
 
   def update_password(new_password, confirm_password)
-    new_password.strip!
+    new_password = new_password.to_s.strip
     if !new_password.empty?
       if new_password != confirm_password
         errors.add("confirm_password", "doesn't match")

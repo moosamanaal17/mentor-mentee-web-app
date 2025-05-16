@@ -77,6 +77,7 @@ get "/admin/users/mentors" do
 
   @eligible_mentors = User.where(
     role: "Mentor",
+    verified: true,
     year_of_study: "4th year",
     experienced_badge: false
   )
