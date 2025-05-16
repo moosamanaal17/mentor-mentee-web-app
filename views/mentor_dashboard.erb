@@ -2,7 +2,9 @@
 <title>Mentor Dashboard</title>
 <h2 id="header">UniConnect USC</h2>
 
-<div class="alert-wrapper">
+<div id="box">
+  <h1 id="title">Welcome, Mentor!</h1>
+
   <% flagged = FlaggedUser.flagged?(session[:username]) %>
   <% if flagged && flagged.status == "flagged" %>
     <div style="color:red; text-align: center;" >
@@ -29,10 +31,6 @@
       </ul>
     </div>
   <% end %>
-</div>
-  
-<div id="box">
-  <h1 id="title">Welcome, Mentor!</h1>
 
   <p>This is your mentor dashboard. Here you can:</p>
   <br />
@@ -54,5 +52,4 @@
   <p><a href="/profile">View Profile</a></p>
   <p><a href="/logout">Logout</a></p>
 </div>
-
 <%= erb :"common/footer" %>

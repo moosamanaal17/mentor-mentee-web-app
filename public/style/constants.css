@@ -55,6 +55,8 @@ footer {
   text-align: center;
 }
 
+.dashboard-wrapper
+
 @media screen and (max-height: 500px){
   #box {
     margin-top: 0;

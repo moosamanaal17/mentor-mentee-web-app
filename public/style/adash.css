@@ -1,15 +1,20 @@
 #box2 {
   color: grey;
-  padding: 30px 10px 5px 10px;
-  margin: 3% 10% 0.5% 10%;
+  padding: 30px;
+  margin: 3% auto;
+  max-width: 1200px;
   border-radius: 10px;
   text-align: center;
+  box-sizing: border-box;
 }
 
 #container {
   display: flex;
+  max-width: 1200px;
   flex-direction: column;
   align-items: center;
+  margin: 0 auto;
+  width: 100%;
 }
 
 .dash-row {
@@ -19,10 +24,13 @@
   margin-bottom: 30px;
   width: 100%;
   max-width: 1000px;
+  box-sizing: border-box;
 }
 
 #dashBubble {
-  width: 45%;               
+  flex: 1;
+  min-width: 400px; 
+  max-width: 480px;         
   min-height: 300px;   
   background-color: #dae4f9;
   border-radius: 10px;
@@ -33,6 +41,21 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}
+
+#dashBubble table {
+  width: 100%;
+  table-layout: fixed;
+  word-wrap: break-word;
+  margin: 20px 0;
+  background-color: #fff;
+  border-collapse: collapse;
+  box-shadow: 0 0 8px rgba(0,0,0,0.05);
+}
+
+.table_wrapper {
+  overflow-x: auto;
+  width: 100%;
 }
 
 .flag-actions {
@@ -70,4 +93,16 @@ th, td {
 
 tr:nth-child(even) {
   background-color: #f2f2f2;
+}
+
+@media (max-width: 900px) {
+  .dash-row {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #dashBubble {
+    width: 90%;
+    max-width: none;
+  }
 }

@@ -20,32 +20,34 @@
       <% if @pending_users.empty? %>
         <p>No pending mentor/mentee accounts to verify. </p>
       <% else %>
-        <table border="1" cellpadding="6">
-          <thead>
-            <tr>
-              <th>Username</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Year</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <% @pending_users.each do |user| %>
+        <div class="table-wrapper">
+          <table border="1" cellpadding="6">
+            <thead>
               <tr>
-                <td><%= user.username %></td>
-                <td><%= user.email %></td>
-                <td><%= user.role %></td>
-                <td><%= user.year_of_study %></td>
-                <td>
-                  <form action="/admin/verify/<%= user.username %>" method="post">
-                    <input type="submit" value="Verify" />
-                  </form>
-                </td>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Year</th>
+                <th>Action</th>
               </tr>
-            <% end %>
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              <% @pending_users.each do |user| %>
+                <tr>
+                  <td><%= user.username %></td>
+                  <td><%= user.email %></td>
+                  <td><%= user.role %></td>
+                  <td><%= user.year_of_study %></td>
+                  <td>
+                    <form action="/admin/verify/<%= user.username %>" method="post">
+                      <input type="submit" value="Verify" />
+                    </form>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>  
       <% end %>
 
       <h3>Set the Default Mentee Capacity</h3>

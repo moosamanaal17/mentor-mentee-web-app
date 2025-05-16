@@ -11,7 +11,7 @@
 
   <% @reports_by_user.each do |username, reports| %>
     <% flagged = FlaggedUser.flagged?(username) %>
-    <% next if flagged && flagged.status == "resolved" %>
+    <% next if flagged && flagged.status == "resolved" && reports.all? { |r| r.created_at < flagged.created_at } %>
 
     <% visible_report_count += 1 %>
     <div style="border: 1px solid #ccc; margin-bottom: 1em; padding: 1em">
@@ -22,7 +22,7 @@
         <% reports.each do |r| %>
           <li class="report_item">
             <div class="report_text">
-              <strong><%= r.reporter %>:</strong> <%= r.reason %> (<%= r.created_at.strftime("%d %b %Y") %>)</li>
+              <strong><%= r.reporter %>:</strong> <%= r.reason %> (<%= r.created_at.strftime("%d %b %Y") %>)
             </div>
             <form method="post" action="/admin/ignore" class="inline_form">
               <input type="hidden" name="reporter" value="<%= r.reporter %>">
@@ -32,13 +32,14 @@
           </li>
         <% end %>
       </ul>
-
+      
       <% if flagged && flagged.status == "flagged" %>
         <p style="color:red"><strong>This user has been flagged</strong></p>
       <% else %>
         <form method="post" action="/admin/flag/<%= username %>">
           <label for="reason">Admin Justification for Flagging:</label><br/>
-          <textarea name="reason" rows="3" cols="50" required></textarea><br/>
+          <textarea name="reason" rows="3" cols="50" required></textarea>
+          <br/>
           <input type="submit" value="Flag User" />
         </form>
       <% end %>
