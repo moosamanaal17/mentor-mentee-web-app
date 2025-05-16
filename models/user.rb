@@ -7,39 +7,17 @@ class User < Sequel::Model
   # Handles user registration and validation.
   def signup(params)
     username = params.fetch("username", "").strip
-    errors.add("username", "cannot be empty") if username.empty?
-    errors.add("username", "already taken") unless User.first(username: username).nil?
-
     email = params.fetch("email", "").strip
-    errors.add("email", "cannot be empty") if email.empty?
-    errors.add("email", "not valid") unless str_email_address?(email)
-    errors.add("email", "already registered") if User.first(email: email)
-
     password = params.fetch("password", "").strip
-    errors.add("password", "cannot be empty") if password.empty?
-
     confirm_password = params.fetch("confirm_password", "").strip
-    errors.add("password", "doesn't match") if confirm_password != password
-
     year_of_study = params.fetch("year_of_study", "")
     role = params.fetch("role", "")
 
-    # Enforce role-specific validation.
-    if role == "Mentor" || role == "Mentee"
-      errors.add("year_of_study", "must be selected") if year_of_study.empty?
-
-      if role == "Mentor" && year_of_study == "1st year"
-        errors.add("role", "can't be a mentor in 1st year")
-      elsif role == "Mentee" && year_of_study != "1st year"
-        errors.add("role", "can only be a mentee in 1st year") 
-      end
-    end
+    validate_signup_fields(password, confirm_password)
+    validate_role_constraints
 
     # Set default mentee capacity from settings if user is a mentor.
-    if role == "Mentor"
-      self.mentee_capacity = Setting.get("default_mentee_capacity") || 3
-    end
-
+    self.mentee_capacity = Setting.get("default_mentee_capacity") || 3 if role == "Mentor"
     return false unless errors.empty?
 
     # Assign validated attributes.
@@ -48,6 +26,37 @@ class User < Sequel::Model
     self.role = role
     self.year_of_study = year_of_study
 
+    encrypt_password(password)
+    true
+  end
+
+  # Validation for signup fields
+  def validate_signup_fields(password, confirm_password)
+    errors.add("username", "cannot be empty") if username.empty?
+    errors.add("username", "already taken") unless User.first(username: username).nil?
+
+    errors.add("email", "cannot be empty") if email.empty?
+    errors.add("email", "not valid") unless str_email_address?(email)
+    errors.add("email", "already registered") if User.first(email: email)
+
+    errors.add("password", "cannot be empty") if password.empty?
+    errors.add("password", "doesn't match") if confirm_password != password
+  end
+    
+  # Enforce role-specific validation.
+  def validate_role_constraints
+    return unless role == "Mentor" || role == "Mentee"
+
+    errors.add("year_of_study", "must be selected") if year_of_study.empty?
+
+    if role == "Mentor" && year_of_study == "1st year"
+      errors.add("role", "can't be a mentor in 1st year")
+    elsif role == "Mentee" && year_of_study != "1st year"
+      errors.add("role", "can only be a mentee in 1st year")
+    end
+  end
+
+  def encrypt_password(password)
     # Set up AES encryption for storing password securely.
     aes = OpenSSL::Cipher.new('AES-128-CBC').encrypt
     self.iv = Sequel.blob(aes.random_iv) # Random initialisation vector.
@@ -56,10 +65,8 @@ class User < Sequel::Model
     # Derive encryption key using PBKDF2 with the password and salt.
     aes.key = OpenSSL::PKCS5.pbkdf2_hmac_sha1(password, salt, 20_000, 16)
     self.data_crypt = Sequel.blob(aes.update(password) + aes.final)
-
-    true
   end
-
+    
   # Increments the count of mentees assigned to this mentor.
   def increment_mentee_count
     self.mentee_count = mentee_count.to_i + 1
@@ -97,20 +104,17 @@ class User < Sequel::Model
   # Creates an admin user with automatic username generation based on email.
   def create_admin(params)
     email = params.fetch("email", "").strip
+    
     if email.empty?
       errors.add("email", "cannot be empty")
       return false
     end
+
     password = params.fetch("password", "").strip
     confirm_password = params.fetch("confirm_password", "").strip
 
     base_username = email.split("@").first.gsub(/[^a-zA-Z0-9]/, "_")
-    username = base_username
-    counter = 1
-    while User.first(username: username)
-      username = "#{base_username}#{counter}"
-      counter += 1
-    end
+    username = generate_unique_username(base_username)
 
     result = self.signup("username" => username, "email" => email, "password" => password,
                           "confirm_password" => confirm_password, "year_of_study" => "", "role" => "Admin")
@@ -124,40 +128,22 @@ class User < Sequel::Model
     end
   end
 
+  # Generates unique username for new admins using email address used
+  def generate_unique_username(base_username)
+    candidate = base_username
+    counter = 1
+    while User.first(username: candidate)
+      candidate = "#{base_username}#{counter}"
+      counter += 1
+    end
+    candidate
+  end
+
   # Allows a user to update their profile details with validations and optional password change.
   def update_profile(params)
-    new_username = params["username"].to_s.strip
-    if !new_username.empty? && new_username != self.username && User.first(username: new_username)
-      errors.add("username", "already taken")
-    elsif !new_username.empty?
-      self.username = new_username 
-    end
-
-    new_email = params["email"].to_s.strip
-    if !new_email.empty? && new_email != self.email
-      if User.first(email: new_email)
-        errors.add("email", "already taken")
-      elsif !str_email_address?(new_email)
-        errors.add("email", "not valid") 
-      else
-        self.email = new_email
-      end
-    end
-
-    # Handles optional password update with encryption.
-    new_password = params["password"].to_s.strip
-    confirm_password = params["confirm_password"].to_s.strip
-    if !new_password.empty?
-      if new_password != confirm_password
-        errors.add("confirm_password", "doesn't match")
-      else
-        aes = OpenSSL::Cipher.new('AES-128-CBC').encrypt
-        self.iv = Sequel.blob(aes.random_iv)
-        self.salt = Sequel.blob(OpenSSL::Random.random_bytes(16))
-        aes.key = OpenSSL::PKCS5.pbkdf2_hmac_sha1(new_password, salt, 20_000, 16)  
-        self.data_crypt = Sequel.blob(aes.update(new_password) + aes.final)    
-      end
-    end
+    update_username(params["username"])
+    update_email(params["email"])
+    update_password(params["password"], params["confirm_password"])
 
     # Updates additional profile fields.
     self.first_name = params.fetch("first_name", "").strip
@@ -196,6 +182,39 @@ class User < Sequel::Model
 
     save if errors.empty?
     errors.empty?
+  end
+
+  def update_username(new_username)
+    new_username.strip!
+    if !new_username.empty? && new_username != self.username && User.first(username: new_username)
+      errors.add("username", "already taken")
+    elsif !new_username.empty?
+      self.username = new_username
+    end
+  end
+
+  def update_email(new_email)
+    new_email.strip!
+    if !new_email.empty? && new_email != self.email
+      if User.first(email: new_email)
+        errors.add("email", "already taken")
+      elsif !str_email_address?(new_email)
+        errors.add("email", "not valid")
+      else
+        self.email = new_email
+      end
+    end
+  end
+
+  def update_password(new_password, confirm_password)
+    new_password.strip!
+    if !new_password.empty?
+      if new_password != confirm_password
+        errors.add("confirm_password", "doesn't match")
+      else
+        encrypt_password(new_password)
+      end
+    end
   end
 
   # Increments the number of times this user has been flagged.

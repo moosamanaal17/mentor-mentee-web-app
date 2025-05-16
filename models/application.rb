@@ -5,26 +5,8 @@ class Application < Sequel::Model
 
   # Handles the submission of an application.
   def submit(params)
-    # Get and sanitize justification input
-    justification = params.fetch("justification", "").strip
-    errors.add("justification", "is required") if justification.empty?
-    errors.add("justification", "must be 100 words or fewer") if justification.split.size > 100
 
-    # Get mentor and mentee usernames
-    mentor_username = params.fetch("mentor_username", "").strip
-    mentee_username = params.fetch("mentee_username", "").strip
-
-    # Prevent duplicate applications
-    if Application.where(mentee_username: mentee_username, mentor_username: mentor_username).first
-      errors.add("existing", "You have already applied to this mentor.")
-    end
-
-    # Check mentor availability
-    mentor = User.where(username: mentor_username, role: "Mentor", verified: true).first
-    if mentor && !ValidationHelpers.mentor_available?(mentor)
-      errors.add("mentor", "This mentor is no longer available.")
-    end
-
+    assign_and_validate(params)
     # If any errors occurred, stop submission
     return false unless errors.empty?
 
@@ -48,6 +30,28 @@ class Application < Sequel::Model
     save
 
     true
+  end
+
+  def assign_and_validate(params)
+    # Get and sanitize justification input
+    justification = params.fetch("justification", "").strip
+    errors.add("justification", "is required") if justification.empty?
+    errors.add("justification", "must be 100 words or fewer") if justification.split.size > 100
+
+    # Get mentor and mentee usernames
+    mentor_username = params.fetch("mentor_username", "").strip
+    mentee_username = params.fetch("mentee_username", "").strip
+
+    # Prevent duplicate applications
+    if Application.where(mentee_username: mentee_username, mentor_username: mentor_username).first
+      errors.add("existing", "You have already applied to this mentor.")
+    end
+
+    # Check mentor availability
+    mentor = User.where(username: mentor_username, role: "Mentor", verified: true).first
+    if mentor && !ValidationHelpers.mentor_available?(mentor)
+      errors.add("mentor", "This mentor is no longer available.")
+    end
   end
 
   # Returns all applications that are currently on the waiting list

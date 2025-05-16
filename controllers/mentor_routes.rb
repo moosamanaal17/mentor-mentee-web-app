@@ -1,3 +1,4 @@
+
 get "/mentor/dashboard" do
   redirect "/login" unless session[:logged_in] && session[:role] == "Mentor"
   erb :mentor_dashboard
