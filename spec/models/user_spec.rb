@@ -262,6 +262,19 @@ RSpec.describe User do
         expect(admin2.username).to eq("admin1")
         expect(User.first(username: admin2.username)).not_to be_nil
       end
+
+      it "creates different usernames for similar emails" do
+        admin1 = User.new
+        admin1.create_admin("email" => "admin@gmail.com", "password" => "pass", "confirm_password" => "pass")
+    
+        admin2 = User.new
+        success = admin2.create_admin("email" => "admin_test@gmail.com", "password" => "pass",
+                                      "confirm_password" => "pass")
+    
+        expect(success).to be true
+        expect(admin2.username).not_to eq(admin1.username)
+        expect(admin2.email).to eq("admin_test@gmail.com")
+      end
     end
   end
 
@@ -361,6 +374,36 @@ RSpec.describe User do
         expect(success).to be true
         expect(mentee.background).to include("background")
         expect(mentee.goals).to include("goals")
+      end
+    end
+  end
+
+  describe "#increment_flag_count" do
+    context "whether flag count already has a value or not" do
+      it "increments flag_count by 1" do
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        mentee.flag_count = 2
+        mentee.save_changes
+        mentee.increment_flag_count
+        expect(mentee.flag_count).to eq(3)
+      end
+    end
+  end
+
+  describe "#archive!" do
+    context "when called on a user" do
+      it "creates an ArchivedUser with correct details" do
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        deleted_by = "admin"
+        reason = "Violation of rules"
+        mentee.archive!(deleted_by: deleted_by, reason: reason)
+        archived = ArchivedUser.where(username: mentee.username).first
+
+        expect(archived.username).to eq(mentee.username)
+        expect(archived.email).to eq(mentee.email)
+        expect(archived.role).to eq(mentee.role)
+        expect(archived.deleted_by).to eq(deleted_by)
+        expect(archived.reason).to eq(reason)
       end
     end
   end

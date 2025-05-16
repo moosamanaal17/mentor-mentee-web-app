@@ -78,6 +78,8 @@ def spec_before
   Report.dataset.delete
   Withdrawal.dataset.delete
   Setting.dataset.delete
+  ArchivedUser.dataset.delete
+  FlaggedUser.dataset.delete
 end
 
 def add_user_to_db(username, email, password, confirm_password, year_of_study, role)

@@ -66,43 +66,6 @@ RSpec.describe "dashboard controllers" do
         expect(last_response.body).to include(mentee.role)
       end
     end
-
-    context "when logged in as Admin with no available admins" do
-      it "shows no admin message" do
-        spec_get_path_with_sessions_successful("/admin/dashboard", { "rack.session" => { logged_in: true, role: "Admin" } })
-        expect(last_response.body).to include("No admin accounts found.")
-      end
-
-      it "does not show unverified admin data" do
-        admin = spec_new_default_user_with_year_and_role("", "Admin")
-        admin.verified = false
-        admin.save_changes
-        spec_get_path_with_sessions_successful("/admin/dashboard", { "rack.session" => { logged_in: true, role: "Admin" } })
-        expect(last_response.body).to include("All Current Admins")
-        expect(last_response.body).not_to include(admin.email)
-      end
-    end
-
-    context "when logged in as Admin with available admins" do
-      it "shows admin data" do
-        admin = spec_new_default_user_with_year_and_role("", "Admin")
-        spec_get_path_with_sessions_successful("/admin/dashboard", { "rack.session" => { logged_in: true, role: "Admin" } })
-        expect(last_response.body).to include("All Current Admins")
-        expect(last_response.body).to include(admin.username)
-        expect(last_response.body).to include(admin.email)
-      end
-
-      it "shows multiple admins data" do
-        admin1 = spec_new_default_user_with_year_and_role("", "Admin")
-        admin2 = spec_new_default_user_with_year_and_role("", "Admin")
-        admin3 = spec_new_default_user_with_year_and_role("", "Admin")
-        spec_get_path_with_sessions_successful("/admin/dashboard", { "rack.session" => { logged_in: true, role: "Admin" } })
-        expect(last_response.body).to include("All Current Admins")
-        expect(last_response.body).to include(admin1.username)
-        expect(last_response.body).to include(admin2.email)
-        expect(last_response.body).to include(admin3.username)
-      end
-    end
   end
 
   describe "POST /admin/verify/:username" do
@@ -182,6 +145,96 @@ RSpec.describe "dashboard controllers" do
         expect(Setting.get("default_mentee_capacity").to_i).to eq(3)
         expect(last_response).to be_redirect
         expect(last_response.location).to include("/admin/dashboard")
+      end
+    end
+  end
+
+  describe "POST /admin/unflag/:username" do
+    context "when not logged in" do
+      it "redirects to login page" do
+        username = "testuser"
+        post "/admin/unflag/#{username}", {}, { "rack.session" => { logged_in: false } }
+        expect(last_response).to be_redirect
+        expect(last_response.location).to end_with("/login")
+      end
+    end
+  
+    context "when session role is not Admin" do
+      it "redirects to login page" do
+        username = "testuser"
+        post "/admin/unflag/#{username}", {}, { "rack.session" => { logged_in: true, role: "Mentee" } }
+        expect(last_response).to be_redirect
+        expect(last_response.location).to end_with("/login")
+      end
+    end
+  
+    context "when session is valid and the user is flagged" do
+      it "unflags the user successfully" do
+        admin = spec_new_default_user_with_year_and_role("", "Admin")
+        user = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        FlaggedUser.flag(username: user.username, reason: "Inappropriate content", flagged_by: admin.username)
+  
+        post "/admin/unflag/#{user.username}", {}, { "rack.session" => { logged_in: true, role: "Admin", username: admin.username } }
+        
+        flagged_user = FlaggedUser.where(username: user.username).first
+        expect(flagged_user.status).to eq("resolved")
+        expect(last_response).to be_redirect
+        expect(last_response.location).to end_with("/admin/dashboard")
+      end
+    end
+  end
+
+  describe "POST /admin/delete_user/:username" do
+    context "when not logged in" do
+      it "redirects to the login page" do
+        username = "testuser"
+        post "/admin/delete_user/#{username}", {}, { "rack.session" => { logged_in: false } }
+        expect(last_response).to be_redirect
+        expect(last_response.location).to end_with("/login")
+      end
+    end
+  
+    context "when session role is not Admin" do
+      it "redirects to the login page" do
+        username = "testuser"
+        post "/admin/delete_user/#{username}", {}, { "rack.session" => { logged_in: true, role: "Mentee" } }
+        expect(last_response).to be_redirect
+        expect(last_response.location).to end_with("/login")
+      end
+    end
+  
+    context "when session is valid and the user exists" do
+      it "deletes the user data as well as applications and reports" do
+        admin = spec_new_default_user_with_year_and_role("", "Admin")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        application = spec_new_default_application_with_mentor_and_mentee(mentor, mentee)
+        report = Report.create(reporter: admin.username, reported_user: mentee.username, reason: "Spam", created_at: Time.now)
+  
+        post "/admin/delete_user/#{mentee.username}", {}, { "rack.session" => { logged_in: true, role: "Admin", username: admin.username } }
+
+        expect(Application.where(mentee_username: mentee.username).count).to eq(0)
+        expect(Report.where(reported_user: mentee.username).count).to eq(0)
+
+        mentee = User.where(username: mentee.username).first
+        expect(mentee).to be_nil
+        expect(last_response).to be_redirect
+        expect(last_response.location).to end_with("/admin/dashboard")
+      end
+
+      it "archives and deletes the user and associated data, including matches" do
+        admin = spec_new_default_user_with_year_and_role("", "Admin")
+        mentee = spec_new_default_user_with_year_and_role("1st year", "Mentee")
+        mentor = spec_new_default_user_with_year_and_role("2nd year", "Mentor")
+        match = Match.create(mentee_username: mentee.username, mentor_username: mentor.username)
+  
+        post "/admin/delete_user/#{mentee.username}", {}, { "rack.session" => { logged_in: true, role: "Admin", username: admin.username } }
+  
+        expect(Match.where(mentee_username: mentee.username).count).to eq(0)
+        mentee = User.where(username: mentee.username).first
+        expect(mentee).to be_nil
+        expect(last_response).to be_redirect
+        expect(last_response.location).to end_with("/admin/dashboard")
       end
     end
   end

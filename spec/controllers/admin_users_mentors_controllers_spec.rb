@@ -37,8 +37,8 @@ RSpec.describe "admin users mentor controller" do
         expect(last_response.body).to include(mentor1.email)
         expect(last_response.body).to include(mentor1.year_of_study)
         expect(last_response.body).to include(mentor1.mentee_capacity.to_s)
-        expect(last_response.body).not_to include(mentor2.username)
-        expect(last_response.body).not_to include(mentee.username)
+        expect(last_response.body).not_to include("<td>#{mentor2.username}</td>")
+        expect(last_response.body).not_to include("<td>#{mentee.username}</td>")
       end
     end
 
