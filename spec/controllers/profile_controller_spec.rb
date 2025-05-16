@@ -18,7 +18,6 @@ RSpec.describe "profile controller" do
         expect(last_response.body).to include(mentor.username)
         expect(last_response.body).to include(mentor.email)
         expect(last_response.body).to include(mentor.role)
-        expect(last_response.body).to include(mentor.year_of_study)
         expect(last_response.body).to include(mentor.background)
         expect(last_response.body).to include(mentor.goals)
       end

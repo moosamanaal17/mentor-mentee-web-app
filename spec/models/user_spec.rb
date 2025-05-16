@@ -253,7 +253,7 @@ RSpec.describe User do
       it "creates an admin with a unique username" do
         admin1 = spec_new_default_user_with_year_and_role("", "Admin")
         admin2 = User.new
-        success = admin2.create_admin("email" => "admin@gmail.com", "password" => "pass",
+        success = admin2.create_admin("email" => "admin1@gmail.com", "password" => "pass",
                                       "confirm_password" => "pass")
 
         expect(success).to be true
