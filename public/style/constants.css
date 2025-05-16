@@ -49,6 +49,12 @@ footer {
   margin: 0;
 }
 
+.alert-wrapper {
+  max-width: 600px;
+  margin: auto 20px auto;
+  text-align: center;
+}
+
 @media screen and (max-height: 500px){
   #box {
     margin-top: 0;

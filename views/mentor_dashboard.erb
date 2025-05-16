@@ -2,27 +2,27 @@
 <title>Mentor Dashboard</title>
 <h2 id="header">UniConnect USC</h2>
 
-<% flagged = FlaggedUser.flagged?(session[:username]) %> <!-- Check if user is flagged -->
+<% flagged = FlaggedUser.flagged?(session[:username]) %>
 <% if flagged && flagged.status == "flagged" %>
   <div style"color:red; border:1px solid red; padding:1em;" >
     <strong>⚠ You have been flagged by an admin.</strong><br/>
-    Reason: <%= flagged.reason %> <!-- Show flag reason -->
+    Reason: <%= flagged.reason %>
   </div>
 <% end %>
 
-<% if session["withdrawal_status_#{session[:username]}"] %> <!-- Show withdrawal request status if present -->
+<% if session["withdrawal_status_#{session[:username]}"] %> 
   <div style="color: green; border: 1px solid green; padding: 1em;">
     <strong>Your withdrawal request was <%= session["withdrawal_status_#{session[:username]}"] %>.</strong>
   </div>
-  <% session.delete("withdrawal_status_#{session[:username]}") %> <!-- Clear status from session -->
+  <% session.delete("withdrawal_status_#{session[:username]}") %>
 <% end %>
 
-<% @incoming_withdrawals = Withdrawal.where(target: session[:username], role: "Mentee", status: "pending").all %> <!-- Fetch incoming withdrawal requests -->
+<% @incoming_withdrawals = Withdrawal.where(target: session[:username], role: "Mentee", status: "pending").all %>
 <% if @incoming_withdrawals.any? %>
   <div style"color:red; border:1px solid red; padding:1em;" >
     <strong>⚠ You have withdrawal request from mentees:</strong>
     <ul>
-      <% @incoming_withdrawals.each do |req| %> <!-- List each withdrawal request -->
+      <% @incoming_withdrawals.each do |req| %>
         <li><strong><%= req.requester %></strong>: <%= req.justification %></li>
       <% end %>
     </ul>
