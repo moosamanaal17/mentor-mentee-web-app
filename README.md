@@ -9,13 +9,11 @@ UniConnect is a Ruby/Sinatra based mentoring platform that connects mentees with
 ## How to Install and Run the System
 1. **Clone the repository:**
 ```bash
-git clone https://git.shefcompsci.org.uk/com1001-2024-25/team21/project.git
+git clone 
 ```
 
 2. **Navigate to the project directory:**
-```bash
-cd project
-```
+
 3. **Install required gems:**
 
 ```bash
